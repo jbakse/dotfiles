@@ -273,6 +273,8 @@ layout {
         corner-radius 4
         length total-proportion=1.0
         hide-when-single-tab
+        // take the room from the column instead of sitting in the gap beside it
+        place-within-column
         active-color "#89b4fa"
         inactive-color "#45475a"
     }
