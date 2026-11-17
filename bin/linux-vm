@@ -8,7 +8,7 @@
 #   linux-vm run CMD..  run a command in the VM as root
 #   linux-vm ssh        open a shell in the VM as jbakse
 #   linux-vm clipboard on|off|status   share the clipboard with the Mac (text only;
-#                       `start` turns it on automatically)
+#                       `start` turns it on, `stop` turns it off; reconnects by itself)
 #
 # The VM's configuration lives in ~/dotfiles/nixos. The VM cannot see the
 # dotfiles repo, only ~/linux-shared (mounted at /mnt/shared in Linux), so
@@ -45,17 +45,29 @@ CLIP_PID=${TMPDIR:-/tmp}/linux-vm-clipboard.pid
 CLIP_LOG=${TMPDIR:-/tmp}/linux-vm-clipboard.log
 clip_running() { [[ -f $CLIP_PID ]] && kill -0 $(<$CLIP_PID) 2>/dev/null; }
 
-# start the clipboard sync in the background once the VM answers (waits up to 2 minutes)
+# run the clipboard sync in the background until `clipboard off`: wait for the VM to
+# answer, sync, and when the connection drops (Mac sleep, VM reboot) wait and reconnect
 clip_on() {
   clip_running && return
   (
-    for i in {1..40}; do
-      ip=$(guest_ip) && ssh $SSH_OPTS -o BatchMode=yes jbakse@$ip true 2>/dev/null && break
-      sleep 3
+    while true; do
+      if ip=$(guest_ip) && ssh $SSH_OPTS -o BatchMode=yes jbakse@$ip true 2>/dev/null; then
+        echo "$(date '+%F %T') connected to $ip"
+        $BIN/linux-vm-clipboard $ip
+        echo "$(date '+%F %T') disconnected"
+      fi
+      sleep 5
     done
-    [[ -n $ip ]] && exec $BIN/linux-vm-clipboard $ip
-  ) >$CLIP_LOG 2>&1 &!
+  ) >>$CLIP_LOG 2>&1 &!
   echo $! > $CLIP_PID
+}
+
+clip_off() {
+  clip_running || { rm -f $CLIP_PID; return; }
+  local pid=$(<$CLIP_PID) kids
+  kids=($(pgrep -P $pid))
+  kill $pid; (( $#kids )) && kill $kids 2>/dev/null
+  rm -f $CLIP_PID
 }
 
 case "$1" in
@@ -67,11 +79,14 @@ case "$1" in
   clipboard)
     case "$2" in
       on) clip_on; echo "clipboard sharing on" ;;
-      off) clip_running && kill $(<$CLIP_PID); rm -f $CLIP_PID; echo "clipboard sharing off" ;;
+      off) clip_off; echo "clipboard sharing off" ;;
       *) clip_running && echo on || echo off ;;
     esac
     ;;
-  stop) guest root systemctl poweroff 2>/dev/null || "$VMRUN" stop "$VMX" soft ;;
+  stop)
+    clip_off
+    guest root systemctl poweroff 2>/dev/null || "$VMRUN" stop "$VMX" soft
+    ;;
   status) running && echo running || echo stopped ;;
   rebuild)
     rsync -a --delete "$SRC/" "$SHARED/nixos/" || exit 1
