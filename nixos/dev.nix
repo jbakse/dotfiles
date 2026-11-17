@@ -104,6 +104,8 @@
       echo -e " \033[33mMod+F\033[0m          maximize column"
       echo -e " \033[33mMod+Alt+F\033[0m      hide app toolbars, stay in column (windowed fullscreen)"
       echo -e " \033[33mMod+Shift+F\033[0m    fullscreen"
+      echo -e " \033[33mMod+Shift+C\033[0m    center column"
+      echo -e " \033[33mMod+Shift+V\033[0m    float / unfloat window (Mod+Ctrl+V switches focus)"
       echo -e " \033[33mMod+Tab\033[0m        recent windows (Alt+Tab if the Mac takes Cmd+Tab)"
       echo -e " \033[33mMod+Alt+L\033[0m      lock screen"
       echo -e " \033[33mMod+Shift+Esc\033[0m  session menu (log out, reboot, power off)"
