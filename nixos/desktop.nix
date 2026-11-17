@@ -63,6 +63,15 @@
 
   services.upower.enable = true; # Noctalia asks it about power and battery state
 
+  #/ sound: PipeWire, also answering apps that speak the older ALSA and PulseAudio interfaces.
+  # The VM's sound card plays through the Mac's default output and records from its default input.
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+  };
+  security.rtkit.enable = true; # lets audio threads get real-time priority (avoids crackle)
+
   #/ wallpaper, at a fixed path that Noctalia's settings point at
   environment.etc."wallpaper.png".source = pkgs.nixos-artwork.wallpapers.catppuccin-mocha.gnomeFilePath;
 

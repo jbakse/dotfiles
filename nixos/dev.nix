@@ -11,7 +11,6 @@
     pnpm
     gh # GitHub CLI; run `gh auth login` once
     git
-    vim
     eza
     bat
     fzf
