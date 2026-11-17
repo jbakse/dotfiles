@@ -563,6 +563,8 @@ binds {
 
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
+    // The app thinks it's fullscreen (Firefox hides tabs and URL bar) but stays in its column.
+    Mod+Alt+F { toggle-windowed-fullscreen; }
 
     // While maximize-column leaves gaps and borders around the window,
     // maximize-window-to-edges doesn't: the window expands to the edges of the screen.
