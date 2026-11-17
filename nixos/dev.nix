@@ -14,6 +14,7 @@
     eza
     bat
     fzf
+    marktext # WYSIWYG markdown editor, stands in for the Mac's editmd (`editmd` alias)
   ];
 
   # lets ordinary downloaded Linux programs run on NixOS (VS Code extensions, npm
@@ -66,6 +67,7 @@
       more = "bat";
       browse = ''fzf --preview "bat --style=numbers --color=always --line-range :500 {}"'';
       "reload!" = "exec zsh";
+      editmd = "marktext"; # same command as on the Mac
     };
     interactiveShellInit = ''
       export MANPAGER="sh -c 'col -bx | bat -l man -p'"
@@ -88,6 +90,7 @@
       echo -e " \033[33mbrowse\033[0m         fuzzy find files with bat preview"
       echo -e " \033[33mz <dir>\033[0m        jump to a directory (zoxide)"
       echo -e " \033[33mreload!\033[0m        restart the shell"
+      echo -e " \033[33meditmd <file>\033[0m  open a markdown file in MarkText (wysiwyg)"
       echo
       echo -e " \033[1;36mtools\033[0m"
       echo -e " \033[33mclaude\033[0m         Claude Code"
