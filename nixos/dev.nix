@@ -1,0 +1,119 @@
+# Dev tools and the shell: the parts of the Mac terminal setup worth having on Linux.
+{ pkgs, ... }:
+{
+  nixpkgs.config.allowUnfree = true; # Claude Code and VS Code are not open source
+
+  environment.systemPackages = with pkgs; [
+    claude-code # `claude`; updates when the flake is updated (nix flake update)
+    (callPackage ./pkgs/claude-desktop.nix { }) # `claude-desktop`, Anthropic's Linux beta
+    vscode # `code`
+    nodejs_24
+    pnpm
+    gh # GitHub CLI; run `gh auth login` once
+    git
+    vim
+    eza
+    bat
+    fzf
+  ];
+
+  # lets ordinary downloaded Linux programs run on NixOS (VS Code extensions, npm
+  # packages with bundled binaries); without it they fail with "no such file"
+  programs.nix-ld.enable = true;
+
+  #/ git: the same settings as ~/dotfiles/.gitconfig on the Mac
+  programs.git = {
+    enable = true;
+    config = {
+      user.name = "Justin Bakse";
+      user.email = "justin@tsfim.com";
+      init.defaultBranch = "main";
+      core.editor = "code --wait";
+      push.autoSetupRemote = true;
+      pull.rebase = true;
+      diff.colorMoved = "default";
+      credential."https://github.com".helper = [
+        ""
+        "!gh auth git-credential"
+      ];
+      credential."https://gist.github.com".helper = [
+        ""
+        "!gh auth git-credential"
+      ];
+    };
+  };
+
+  #/ zsh with Oh My Zsh, as on the Mac
+  users.users.jbakse.shell = pkgs.zsh;
+  programs.zsh = {
+    enable = true;
+    ohMyZsh = {
+      enable = true;
+      theme = "robbyrussell";
+    };
+    syntaxHighlighting.enable = true;
+    autosuggestions = {
+      enable = true;
+      highlightStyle = "fg=#666666";
+      strategy = [
+        "history"
+        "completion"
+      ];
+    };
+    shellAliases = {
+      ls = "eza -alF --git";
+      lst = "eza -lFT --git";
+      less = "bat";
+      more = "bat";
+      browse = ''fzf --preview "bat --style=numbers --color=always --line-range :500 {}"'';
+      "reload!" = "exec zsh";
+    };
+    interactiveShellInit = ''
+      export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+
+      #/ welcome message
+      echo
+      echo -e "\033[30m\033[48;5;217m H\033[48;5;223me\033[48;5;229ml\033[48;5;229ml\033[48;5;194mo\033[48;5;194m,\033[48;5;159m L\033[48;5;159mi\033[48;5;183mn\033[48;5;183mu\033[48;5;218mx\033[48;5;218m!\033[48;5;223m \033[0m"
+      echo
+      echo -e " \033[1;36mkeybindings\033[0m"
+      echo -e " \033[33mctrl-r\033[0m         fuzzy search command history"
+      echo -e " \033[33mctrl-t\033[0m         fuzzy find files"
+      echo
+      echo -e " \033[1;36maliases\033[0m"
+      echo -e " \033[33mls\033[0m             eza with details and git status"
+      echo -e " \033[33mlst\033[0m            eza tree view"
+      echo -e " \033[33mless\033[0m / \033[33mmore\033[0m    bat (syntax-highlighted pager)"
+      echo -e " \033[33mman\033[0m            bat-powered man pages"
+      echo -e " \033[33mbrowse\033[0m         fuzzy find files with bat preview"
+      echo -e " \033[33mz <dir>\033[0m        jump to a directory (zoxide)"
+      echo -e " \033[33mreload!\033[0m        restart the shell"
+      echo
+      echo -e " \033[1;36mtools\033[0m"
+      echo -e " \033[33mclaude\033[0m         Claude Code"
+      echo -e " \033[33mclaude-desktop\033[0m Claude desktop app"
+      echo -e " \033[33mcode\033[0m           VS Code"
+      echo -e " \033[33mgh\033[0m             GitHub CLI"
+      echo -e " \033[33mnode\033[0m / \033[33mpnpm\033[0m    Node 24"
+      echo
+      echo -e " \033[1;36mniri\033[0m (Mod is the Cmd key)"
+      echo -e " \033[33mMod+T\033[0m          terminal"
+      echo -e " \033[33mMod+D\033[0m          app launcher"
+      echo -e " \033[33mMod+Q\033[0m          close window"
+      echo -e " \033[33mMod+O\033[0m          overview"
+      echo -e " \033[33mMod+Shift+/\033[0m    all shortcuts"
+      echo
+      echo -e " \033[1;36mthis machine\033[0m"
+      echo -e " \033[33m~/shared\033[0m       the Mac's ~/linux-shared folder"
+      echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mlinux-vm rebuild\033[0m there"
+      echo
+    '';
+  };
+  programs.fzf = {
+    keybindings = true; # ctrl-r, ctrl-t
+    fuzzyCompletion = true;
+  };
+  programs.zoxide.enable = true;
+
+  # an empty ~/.zshrc stops zsh's first-run questionnaire; the real config is above
+  systemd.tmpfiles.rules = [ "f /home/jbakse/.zshrc 0644 jbakse users -" ];
+}

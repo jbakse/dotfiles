@@ -1,0 +1,47 @@
+#!/bin/zsh
+# linux-vm-clipboard: keep the Mac clipboard and the Linux VM clipboard in sync.
+# Text only. Normally started and stopped through `linux-vm clipboard on|off`
+# (and started automatically by `linux-vm start`).
+#
+#   linux-vm-clipboard IP     run in the foreground until the VM goes away
+#
+# How it works: one ssh session runs `wl-paste --watch` in Linux, which reports every
+# clipboard change there; this script puts that text on the Mac clipboard. In the other
+# direction it checks the Mac clipboard a few times a second and sends changes to Linux
+# with `wl-copy`. A hash of the last text synced stops the two directions echoing.
+# Note: everything copied on the Mac, including passwords, is sent to the VM.
+
+ip=$1
+[[ -n $ip ]] || { echo "usage: linux-vm-clipboard IP" >&2; exit 1; }
+
+SSH=(ssh -o UserKnownHostsFile=$HOME/.ssh/known_hosts_linux_vm -o StrictHostKeyChecking=accept-new
+     -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=2
+     -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-linux-vm-%C -o ControlPersist=120
+     jbakse@$ip)
+GUEST_ENV='export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1;'
+state=${TMPDIR:-/tmp}/linux-vm-clipboard.last # hash of the last text synced, either way
+
+hash() { shasum | cut -d' ' -f1; }
+pbpaste | hash > $state # start from the Mac's current clipboard without sending it
+
+# Linux -> Mac: one base64 line per clipboard change in Linux
+$SSH "$GUEST_ENV wl-paste --type text --watch sh -c 'base64 -w0; echo'" 2>/dev/null |
+  while read -r line; do
+    [[ -n $line ]] || continue
+    h=$(print -r -- $line | base64 -d | hash)
+    [[ $h == $(<$state) ]] && continue
+    print -r -- $h > $state
+    print -r -- $line | base64 -d | pbcopy
+  done &
+watcher=$!
+trap 'kill $watcher 2>/dev/null; pkill -P $$ 2>/dev/null' EXIT INT TERM
+
+# Mac -> Linux: poll, because macOS has no command-line clipboard change event
+while kill -0 $watcher 2>/dev/null; do
+  h=$(pbpaste | hash)
+  if [[ $h != $(<$state) && -n $(pbpaste | head -c 1) ]]; then
+    print -r -- $h > $state
+    pbpaste | $SSH "$GUEST_ENV wl-copy >/dev/null 2>&1" 2>/dev/null
+  fi
+  sleep 0.6
+done
