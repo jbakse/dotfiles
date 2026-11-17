@@ -13,6 +13,8 @@ bindings = [
   { key = "V", mods = "Control", action = "Paste" },
   { key = "C", mods = "Control|Shift", chars = "\u0003" },
   { key = "V", mods = "Control|Shift", chars = "\u0016" },
+  # Shift+Return: new line in Claude Code (sends Esc+Return, what /terminal-setup sets up elsewhere)
+  { key = "Return", mods = "Shift", chars = "\u001b\r" },
 ]
 
 [font]
