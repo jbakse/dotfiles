@@ -99,7 +99,17 @@
       echo -e " \033[33mMod+D\033[0m          app launcher"
       echo -e " \033[33mMod+Q\033[0m          close window"
       echo -e " \033[33mMod+O\033[0m          overview"
-      echo -e " \033[33mMod+Shift+/\033[0m    all shortcuts"
+      echo -e " \033[33mMod+F\033[0m          maximize column"
+      echo -e " \033[33mMod+Alt+F\033[0m      hide app toolbars, stay in column (windowed fullscreen)"
+      echo -e " \033[33mMod+Shift+F\033[0m    fullscreen"
+      echo -e " \033[33mMod+Tab\033[0m        recent windows (Alt+Tab if the Mac takes Cmd+Tab)"
+      echo -e " \033[33mMod+Alt+L\033[0m      lock screen"
+      echo -e " \033[33mMod+Shift+Esc\033[0m  session menu (log out, reboot, power off)"
+      echo -e " \033[33mMod+Shift+/\033[0m    all shortcuts (custom ones above may be missing)"
+      echo
+      echo -e " \033[1;36mvmware\033[0m"
+      echo -e " \033[33mCtrl+Cmd\033[0m       release keyboard and mouse to the Mac"
+      echo -e " \033[33mCtrl+Cmd+F\033[0m     Fusion fullscreen"
       echo
       echo -e " \033[1;36mthis machine\033[0m"
       echo -e " \033[33m~/shared\033[0m       the Mac's ~/linux-shared folder"
