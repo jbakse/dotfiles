@@ -263,6 +263,19 @@ layout {
         left 56
         right 56
     }
+
+    // The markers beside a tabbed column (Mod+W): full-height rounded segments,
+    // one per window, blue for the active one. Hidden when a column has one window.
+    tab-indicator {
+        width 8
+        gap 6
+        gaps-between-tabs 4
+        corner-radius 4
+        length total-proportion=1.0
+        hide-when-single-tab
+        active-color "#89b4fa"
+        inactive-color "#45475a"
+    }
 }
 
 // Add lines like this to spawn processes at startup.
