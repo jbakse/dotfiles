@@ -4,6 +4,17 @@
 padding = { x = 14, y = 12 }
 opacity = 0.97
 
+# Mac-style copy/paste: Ctrl+C copies and Ctrl+V pastes (Fusion maps Cmd+C/V to these),
+# so the terminal's usual Ctrl+C (stop the running program) and Ctrl+V (insert the
+# next key literally) move to Ctrl+Shift+C / Ctrl+Shift+V.
+[keyboard]
+bindings = [
+  { key = "C", mods = "Control", action = "Copy" },
+  { key = "V", mods = "Control", action = "Paste" },
+  { key = "C", mods = "Control|Shift", chars = "\u0003" },
+  { key = "V", mods = "Control|Shift", chars = "\u0016" },
+]
+
 [font]
 normal = { family = "MonaspiceNe Nerd Font" }
 size = 12.0

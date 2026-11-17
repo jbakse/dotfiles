@@ -75,6 +75,8 @@
       echo -e "\033[30m\033[48;5;217m H\033[48;5;223me\033[48;5;229ml\033[48;5;229ml\033[48;5;194mo\033[48;5;194m,\033[48;5;159m L\033[48;5;159mi\033[48;5;183mn\033[48;5;183mu\033[48;5;218mx\033[48;5;218m!\033[48;5;223m \033[0m"
       echo
       echo -e " \033[1;36mkeybindings\033[0m"
+      echo -e " \033[33mctrl-c\033[0m / \033[33mctrl-v\033[0m  copy / paste (Cmd works too)"
+      echo -e " \033[33mctrl-shift-c\033[0m   stop the running program"
       echo -e " \033[33mctrl-r\033[0m         fuzzy search command history"
       echo -e " \033[33mctrl-t\033[0m         fuzzy find files"
       echo
