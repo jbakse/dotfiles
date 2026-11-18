@@ -18,7 +18,6 @@
 
     # small games
     nethack # `nethack`, in the terminal
-    gnome-robots # "Robots" in the launcher
   ];
 
   # lets ordinary downloaded Linux programs run on NixOS (VS Code extensions, npm
@@ -102,7 +101,7 @@
       echo -e " \033[33mcode\033[0m           VS Code"
       echo -e " \033[33mgh\033[0m             GitHub CLI"
       echo -e " \033[33mnode\033[0m / \033[33mpnpm\033[0m    Node 24"
-      echo -e " \033[33mnethack\033[0m        the classic dungeon game (Robots is in the launcher)"
+      echo -e " \033[33mnethack\033[0m        the classic dungeon game"
       echo
       echo -e " \033[1;36mniri\033[0m (Mod is the Cmd key)"
       echo -e " \033[33mMod+T\033[0m          terminal"

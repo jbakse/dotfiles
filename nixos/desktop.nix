@@ -26,7 +26,7 @@
     noctalia-shell # bar, launcher (Mod+D), notifications, lock screen (Super+Alt+L), wallpaper
     xwayland-satellite # lets older X11-only apps run under Niri
     nautilus # file manager; also provides the file-open dialog other apps use
-    glycin-loaders # image loading for newer GNOME apps (Robots shows nothing without it);
+    glycin-loaders # image loading for newer GNOME apps, which show blank images without it;
                    # see pathsToLink below
     wl-clipboard # wl-copy / wl-paste, used by the Mac clipboard sync
     # theme pieces
