@@ -87,6 +87,7 @@
     "d /home/jbakse/.config/noctalia 0755 jbakse users -"
     "L+ /home/jbakse/.config/niri/config.kdl - - - - ${./home/niri/config.kdl}"
     "L+ /home/jbakse/.config/alacritty/alacritty.toml - - - - ${./home/alacritty/alacritty.toml}"
+    "L+ /home/jbakse/.nethackrc - - - - ${./home/nethack/nethackrc}"
     # Noctalia rewrites its own settings (from its settings window), so this is only a
     # starting point, copied once if the file does not exist yet
     "C /home/jbakse/.config/noctalia/settings.json 0644 jbakse users - ${./home/noctalia/settings.json}"

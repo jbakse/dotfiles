@@ -1,0 +1,59 @@
+# NetHack 3.6 options. Linked to ~/.nethackrc by desktop.nix; edit this copy in the
+# dotfiles on the Mac, then `linux-vm rebuild`. Option reference: `O` in the game,
+# or https://nethackwiki.com/wiki/Options
+# (NetHack only allows comments on their own lines.)
+
+## Look
+# full-screen interface with panels, instead of plain tty
+OPTIONS=windowtype:curses
+# real line-drawn walls instead of - and |
+OPTIONS=symset:DECgraphics
+OPTIONS=color
+# lit corridors look different from dark ones; pets and item piles are highlighted
+OPTIONS=lit_corridor,hilite_pet,hilite_pile,use_inverse
+# inventory always shown in a side panel
+OPTIONS=perm_invent
+OPTIONS=sortloot:full
+
+## Status line: experience points, turn counter, coloured stats
+OPTIONS=showexp,time
+# changed stats flash for 10 turns
+OPTIONS=statushilites:10
+OPTIONS=hilite_status:hitpoints/100%/green
+OPTIONS=hilite_status:hitpoints/<100%/yellow
+OPTIONS=hilite_status:hitpoints/<50%/orange
+OPTIONS=hilite_status:hitpoints/<25%/red&inverse
+OPTIONS=hilite_status:power/100%/cyan
+OPTIONS=hilite_status:power/<50%/blue
+OPTIONS=hilite_status:hunger/always/yellow
+OPTIONS=hilite_status:encumbrance/always/orange
+OPTIONS=hilite_status:condition/major_troubles/red&inverse
+OPTIONS=hilite_status:condition/minor_troubles/yellow
+
+## Item colours in menus: blessed green, cursed red, uncursed grey, worn/wielded cyan
+OPTIONS=menucolors
+MENUCOLOR=" blessed "=green
+MENUCOLOR=" holy "=green
+MENUCOLOR=" cursed "=red
+MENUCOLOR=" unholy "=red
+MENUCOLOR=" uncursed "=gray
+MENUCOLOR=" \(being worn\)"=cyan
+MENUCOLOR=" \(weapon in hand\)"=cyan
+MENUCOLOR=" \(wielded\)"=cyan
+
+## Play
+# pick up gold, scrolls, potions, wands, rings, amulets and spellbooks automatically
+OPTIONS=autopickup,pickup_types:$?!/="+
+# ask before picking up something that would slow you down
+OPTIONS=pickup_burden:unencumbered
+OPTIONS=autoquiver
+# say why you can't move instead of silently doing nothing
+OPTIONS=mention_walls
+# confirm before praying
+OPTIONS=paranoid_confirmation:pray
+# space doesn't waste a turn
+OPTIONS=!rest_on_space
+OPTIONS=runmode:run
+# show everything about the game when it ends
+OPTIONS=disclose:+i +a +v +g +c +o
+OPTIONS=fruit:mango
