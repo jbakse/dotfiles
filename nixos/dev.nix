@@ -109,6 +109,7 @@
       echo -e " \033[33mMod+D\033[0m          app launcher"
       echo -e " \033[33mMod+Q\033[0m          close window"
       echo -e " \033[33mMod+O\033[0m          overview"
+      echo -e " \033[33mMod+Up/Down\033[0m    windows in the column, then the next workspace (+Ctrl moves the window)"
       echo -e " \033[33mMod+F\033[0m          maximize column"
       echo -e " \033[33mMod+Alt+F\033[0m      hide app toolbars, stay in column (windowed fullscreen)"
       echo -e " \033[33mMod+Shift+F\033[0m    fullscreen"
