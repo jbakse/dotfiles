@@ -26,6 +26,8 @@
     noctalia-shell # bar, launcher (Mod+D), notifications, lock screen (Super+Alt+L), wallpaper
     xwayland-satellite # lets older X11-only apps run under Niri
     nautilus # file manager; also provides the file-open dialog other apps use
+    glycin-loaders # image loading for newer GNOME apps (Robots shows nothing without it);
+                   # see pathsToLink below
     wl-clipboard # wl-copy / wl-paste, used by the Mac clipboard sync
     # theme pieces
     adw-gtk3
@@ -35,6 +37,8 @@
 
   # Electron apps (VS Code, Claude) draw natively on Wayland, so they are sharp at 2x
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  # apps find glycin's image loaders under share/glycin-loaders, which isn't linked by default
+  environment.pathsToLink = [ "/share/glycin-loaders" ];
 
   #/ fonts
   fonts.packages = with pkgs; [
