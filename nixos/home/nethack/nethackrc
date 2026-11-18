@@ -42,6 +42,8 @@ MENUCOLOR=" \(weapon in hand\)"=cyan
 MENUCOLOR=" \(wielded\)"=cyan
 
 ## Play
+# move with the number pad (7 8 9 / 4 6 / 1 2 3); h j k l become ordinary commands
+OPTIONS=number_pad:1
 # pick up gold, scrolls, potions, wands, rings, amulets and spellbooks automatically
 OPTIONS=autopickup,pickup_types:$?!/="+
 # ask before picking up something that would slow you down
