@@ -40,7 +40,12 @@ local function sendCaptureChord()
   for i, st in ipairs(steps) do
     local e = ev({}, st[1], st[2])
     e:setFlags(st[3])
-    hs.timer.doAfter(0.03 * i, function() e:post() end)
+    hs.timer.doAfter(0.03 * i, function()
+      -- never let the Z land anywhere but Moonlight: in a terminal, Ctrl+Z suspends the
+      -- running program (modifier presses and releases are harmless, so those always go)
+      if st[1] == "z" and not moonlightInFront() then return end
+      e:post()
+    end)
   end
 end
 
