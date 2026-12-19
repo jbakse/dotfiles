@@ -115,11 +115,12 @@ What it took:
 **Moonlight app list: done, defined in Nix** (`services.sunshine.applications` in
 `nixos/streaming.nix`; so apps can't be edited in the web UI):
 - **Desktop:** the screen stays as it is (4K); Sunshine scales to Moonlight's resolution.
-- **Matched** (was "Desktop (match)"; short so Moonlight doesn't cut it off): the `stream-mode` script switches the screen to the resolution and
-  frame rate Moonlight asked for (`SUNSHINE_CLIENT_WIDTH/HEIGHT/FPS`) with `niri msg
-  output … mode`, scaling with it so the layout stays 2560x1440 (4K at 1.5x, 1440p at
-  1x), and switches back when the stream ends. A size the screen can't do is left alone.
-- Each tile has its own picture, drawn with ImageMagick in `streaming.nix`.
+- **Matched: tried and dropped.** It switched the screen's mode and scale to the stream's
+  (`niri msg output … mode/scale`) and back, but Steam (X11, via xwayland-satellite) and
+  Noctalia drew clipped and stale after the switch, and the switch back only ran when
+  the app was quit in Moonlight, not on disconnect. Instead: pick the dummy plug's mode
+  once in the Niri config to match how the box is usually streamed.
+- The Desktop tile has its own picture, drawn with ImageMagick in `streaming.nix`.
 - **Steam Big Picture:** opens Big Picture (full screen, by a Niri window rule) and closes
   it when the stream ends.
 

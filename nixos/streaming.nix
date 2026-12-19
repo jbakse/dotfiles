@@ -3,43 +3,6 @@
 # (login in ~/dotfiles/NIXBOX_PASSWORDS.md on the Mac). Plan: NixBoxPlan.md, Phase 2.
 { pkgs, ... }:
 let
-  # For "Desktop (match)": switch the screen to the resolution and frame rate Moonlight
-  # asked for (Sunshine passes them as SUNSHINE_CLIENT_*), keeping the layout the same by
-  # scaling with it (4K at 1.5x and 1440p at 1x both lay out as 2560x1440), and put the
-  # screen back when the stream ends. If the screen has no such mode, it stays as it is
-  # and Sunshine scales the stream instead.
-  streamMode = pkgs.writeShellScript "stream-mode" ''
-    PATH=${pkgs.lib.makeBinPath [ pkgs.jq pkgs.niri pkgs.coreutils ]}
-    saved=''${XDG_RUNTIME_DIR:-/tmp}/stream-mode.saved
-    outputs=$(niri msg --json outputs) || exit 0
-    out=$(jq -r 'to_entries | map(select(.value.current_mode != null)) | .[0].key' <<<"$outputs")
-    [ -n "$out" ] && [ "$out" != null ] || exit 0
-    case "$1" in
-      start)
-        read -r cw ch crate scale < <(jq -r --arg o "$out" '.[$o] as $x | $x.modes[$x.current_mode] as $m
-          | "\($m.width) \($m.height) \($m.refresh_rate) \($x.logical.scale)"' <<<"$outputs")
-        w=''${SUNSHINE_CLIENT_WIDTH:-$cw} h=''${SUNSHINE_CLIENT_HEIGHT:-$ch} fps=''${SUNSHINE_CLIENT_FPS:-60}
-        # the mode of that size whose refresh rate is closest to the requested frame rate
-        mode=$(jq -r --arg o "$out" --argjson w "$w" --argjson h "$h" --argjson f "$fps" '
-          [.[$o].modes[] | select(.width == $w and .height == $h)]
-          | sort_by((.refresh_rate - $f * 1000) | fabs) | .[0]
-          | if . == null then "" else "\(.width)x\(.height)@\(.refresh_rate / 1000)" end' <<<"$outputs")
-        [ -n "$mode" ] || exit 0
-        echo "$cw $ch $crate $scale" > "$saved"
-        newscale=$(jq -n --argjson s "$scale" --argjson cw "$cw" --argjson w "$w" '$s * $w / $cw')
-        niri msg output "$out" mode "$mode"
-        niri msg output "$out" scale "$newscale"
-        ;;
-      stop)
-        [ -f "$saved" ] || exit 0
-        read -r cw ch crate scale < "$saved"
-        niri msg output "$out" mode "''${cw}x''${ch}@$(jq -n "$crate / 1000")"
-        niri msg output "$out" scale "$scale"
-        rm -f "$saved"
-        ;;
-    esac
-  '';
-
   # tile pictures for Moonlight (portrait, like game box art), in the desktop's colours
   tile =
     name: accent: title: subtitle:
@@ -53,8 +16,7 @@ let
         -fill '#a6adc8' -pointsize 34 -annotate +0+675 '${subtitle}' \
         $out
     '';
-  desktopTile = tile "desktop" "#89b4fa" "Desktop" "screen stays 4K";
-  matchedTile = tile "matched" "#cba6f7" "Matched" "screen follows stream";
+  desktopTile = tile "desktop" "#89b4fa" "Desktop" "the Linux desktop";
 in
 {
   services.sunshine = {
@@ -77,21 +39,12 @@ in
     # the apps Moonlight offers. Defined here, so they can't be edited in the web UI.
     applications.apps = [
       {
-        # the screen stays as it is; Sunshine scales to Moonlight's resolution
+        # the screen stays as it is; Sunshine scales to Moonlight's resolution. (A
+        # "Matched" entry that switched the screen's mode and scale to the stream's was
+        # tried and dropped: Steam and Noctalia drew clipped and stale after the switch,
+        # and it only switched back when the app was quit, not on disconnect.)
         name = "Desktop";
         image-path = "${desktopTile}";
-      }
-      {
-        # the screen switches to Moonlight's resolution for the stream, then back
-        # short name: Moonlight cuts long names off on its tiles
-        name = "Matched";
-        image-path = "${matchedTile}";
-        prep-cmd = [
-          {
-            do = "${streamMode} start";
-            undo = "${streamMode} stop";
-          }
-        ];
       }
       {
         # Steam's controller interface, full screen (Niri rule); closed when the stream ends
