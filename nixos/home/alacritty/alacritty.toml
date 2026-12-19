@@ -4,15 +4,16 @@
 padding = { x = 14, y = 12 }
 opacity = 0.97
 
-# Mac-style copy/paste: Ctrl+C copies and Ctrl+V pastes (Fusion maps Cmd+C/V to these),
-# so the terminal's usual Ctrl+C (stop the running program) and Ctrl+V (insert the
-# next key literally) move to Ctrl+Shift+C / Ctrl+Shift+V.
+# Keys follow the shared Mac-like scheme (keyd, nixos/common.nix): Cmd+C/V arrive as
+# Ctrl+Insert/Shift+Insert, so they copy/paste the clipboard here, and Ctrl+C/Ctrl+V keep
+# their terminal meanings (stop the program / insert the next key literally).
+# Cmd+Backspace arrives as Shift+Home then Backspace: Shift+Home sends Ctrl+U (zsh: delete
+# to line start) instead of scrolling to the top.
 [keyboard]
 bindings = [
-  { key = "C", mods = "Control", action = "Copy" },
-  { key = "V", mods = "Control", action = "Paste" },
-  { key = "C", mods = "Control|Shift", chars = "\u0003" },
-  { key = "V", mods = "Control|Shift", chars = "\u0016" },
+  { key = "Insert", mods = "Control", action = "Copy" },
+  { key = "Insert", mods = "Shift", action = "Paste" },
+  { key = "Home", mods = "Shift", chars = "\u0015" },
   # Shift+Return: new line in Claude Code (sends Esc+Return, what /terminal-setup sets up elsewhere)
   { key = "Return", mods = "Shift", chars = "\u001b\r" },
 ]

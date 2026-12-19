@@ -78,15 +78,25 @@ in
     interactiveShellInit = ''
       export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
+      #/ line editing keys for the Mac-like scheme (keyd sends these for Cmd/Opt combos)
+      bindkey '^[[H' beginning-of-line        # Home      (Cmd+Left)
+      bindkey '^[[F' end-of-line              # End       (Cmd+Right)
+      bindkey '^[[1;5D' backward-word         # Ctrl+Left (Opt+Left)
+      bindkey '^[[1;5C' forward-word          # Ctrl+Right (Opt+Right)
+      bindkey '^H' backward-kill-word         # Ctrl+Backspace (Opt+Backspace)
+      bindkey '^[[3;5~' kill-word             # Ctrl+Delete (Opt+Delete)
+      bindkey '^[[3~' delete-char             # Delete
+      bindkey '^U' backward-kill-line         # Ctrl+U (Cmd+Backspace)
+
       #/ welcome message
       echo
       echo -e "\033[30m\033[48;5;217m H\033[48;5;223me\033[48;5;229ml\033[48;5;229ml\033[48;5;194mo\033[48;5;194m,\033[48;5;159m L\033[48;5;159mi\033[48;5;183mn\033[48;5;183mu\033[48;5;218mx\033[48;5;218m!\033[48;5;223m \033[0m"
       echo
-      echo -e " \033[1;36mkeybindings\033[0m"
-      echo -e " \033[33mctrl-c\033[0m / \033[33mctrl-v\033[0m  copy / paste (Cmd works too)"
-      echo -e " \033[33mctrl-shift-c\033[0m   stop the running program"
-      echo -e " \033[33mctrl-r\033[0m         fuzzy search command history"
-      echo -e " \033[33mctrl-t\033[0m         fuzzy find files"
+      echo -e " \033[1;36mkeys\033[0m (Mac-like, same on nixbox and the VM; full chart: ~/dotfiles/KEYS.html on the Mac)"
+      echo -e " \033[33mCmd+C / Cmd+V\033[0m  copy / paste (terminal too)    \033[33mCtrl+C\033[0m  stop the running program"
+      echo -e " \033[33mCmd+Left/Right\033[0m line start / end              \033[33mOpt+Left/Right\033[0m  word left / right"
+      echo -e " \033[33mCmd+Space\033[0m      launcher                       \033[33mCmd+Tab\033[0m  recent windows"
+      echo -e " \033[33mctrl-r\033[0m         fuzzy search command history   \033[33mctrl-t\033[0m  fuzzy find files"
       echo
       echo -e " \033[1;36maliases\033[0m"
       echo -e " \033[33mls\033[0m             eza with details and git status"
@@ -106,21 +116,17 @@ in
       echo -e " \033[33mnode\033[0m / \033[33mpnpm\033[0m    Node 24"
       echo -e " \033[33mnethack\033[0m        the classic dungeon game"
       echo
-      echo -e " \033[1;36mniri\033[0m (Mod is the Cmd key on a Mac keyboard)"
-      echo -e " \033[33mMod+T\033[0m          terminal"
-      echo -e " \033[33mMod+D\033[0m          app launcher"
-      echo -e " \033[33mMod+Q\033[0m          close window"
-      echo -e " \033[33mMod+O\033[0m          overview"
-      echo -e " \033[33mMod+Up/Down\033[0m    windows in the column, then the next workspace (+Ctrl moves the window)"
-      echo -e " \033[33mMod+F\033[0m          maximize column"
-      echo -e " \033[33mMod+Alt+F\033[0m      hide app toolbars, stay in column (windowed fullscreen)"
-      echo -e " \033[33mMod+Shift+F\033[0m    fullscreen"
-      echo -e " \033[33mMod+Shift+C\033[0m    center column"
-      echo -e " \033[33mMod+Shift+V\033[0m    float / unfloat window (Mod+Ctrl+V switches focus)"
-      echo -e " \033[33mMod+Tab\033[0m        recent windows (Alt+Tab if the Mac takes Cmd+Tab)"
-      echo -e " \033[33mMod+Alt+L\033[0m      lock screen"
-      echo -e " \033[33mMod+Shift+Esc\033[0m  session menu (log out, reboot, power off)"
-      echo -e " \033[33mMod+Shift+/\033[0m    all shortcuts (custom ones above may be missing)"
+      echo -e " \033[1;36mniri\033[0m (Ctrl+Opt; add Shift to move instead of focus)"
+      echo -e " \033[33mCtrl+Opt+arrows\033[0m    focus window / column / workspace (+Shift moves it)"
+      echo -e " \033[33mCtrl+Opt+T\033[0m         terminal"
+      echo -e " \033[33mCtrl+Opt+Q\033[0m         close window"
+      echo -e " \033[33mCtrl+Opt+O\033[0m         overview"
+      echo -e " \033[33mCtrl+Opt+R\033[0m         cycle column width     \033[33mCtrl+Opt+F\033[0m  maximize column"
+      echo -e " \033[33mCtrl+Opt+Shift+F\033[0m   fullscreen             \033[33mCtrl+Opt+G\033[0m  windowed fullscreen"
+      echo -e " \033[33mCtrl+Opt+C\033[0m         center column          \033[33mCtrl+Opt+V\033[0m  float / unfloat"
+      echo -e " \033[33mCtrl+Opt+1-9\033[0m       workspace 1-9 (+Shift moves the column there)"
+      echo -e " \033[33mCtrl+Opt+Shift+Backspace\033[0m lock    \033[33mCtrl+Opt+Shift+Esc\033[0m session menu"
+      echo -e " \033[33mCtrl+Opt+Shift+/\033[0m   all shortcuts (shown as Super+...)"
       echo
     ''
     + (
@@ -142,7 +148,8 @@ in
           echo -e " \033[33mgamescope\033[0m      launch option: gamescope -W 3840 -H 2160 -f -- %command%"
           echo
           echo -e " \033[1;36mthis machine\033[0m (${config.networking.hostName})"
-          echo -e " Mod is the Windows key on a PC keyboard"
+          echo -e " on a PC keyboard the Windows key is Cmd"
+          echo -e " streamed to the Mac with Moonlight (Ctrl+Opt+Shift+Q leaves, +Z releases the keyboard)"
           echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
           echo
         ''

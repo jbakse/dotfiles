@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keys: Mac and nixbox</title>
+<style>
+  :root {
+    --bg: #1e1e2e; --panel: #252537; --panel2: #2b2b40; --line: #3a3a52;
+    --text: #cdd6f4; --dim: #a6adc8; --faint: #7f849c;
+    --cmd: #89b4fa; --ctrl: #f9e2af; --opt: #a6e3a1; --niri: #cba6f7; --moon: #fab387;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 40px 28px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--dim); margin: 0 0 28px; max-width: 70ch; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint);
+       margin: 40px 0 12px; }
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .role { background: var(--panel); border-radius: 12px; padding: 16px 16px 14px; border-top: 3px solid; }
+  .role h3 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .role p { margin: 0; color: var(--dim); font-size: 14px; }
+  .role.cmd { border-color: var(--cmd); } .role.ctrl { border-color: var(--ctrl); }
+  .role.opt { border-color: var(--opt); } .role.niri { border-color: var(--niri); }
+  .note { color: var(--dim); font-size: 14px; margin: 12px 0 0; max-width: 90ch; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel);
+          border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 14px; vertical-align: top; }
+  thead th { background: var(--panel2); color: var(--dim); font-weight: 600; font-size: 13px; }
+  tbody tr + tr td { border-top: 1px solid var(--line); }
+  td:first-child { color: var(--dim); width: 28%; }
+  td.same { color: var(--faint); font-style: italic; }
+  kbd { display: inline-block; font: 600 12.5px/1 ui-monospace, "SF Mono", Menlo, monospace;
+        padding: 4px 7px 5px; border-radius: 6px; background: #313244; border: 1px solid #45475a;
+        border-bottom-width: 2px; color: var(--text); white-space: nowrap; margin: 1px 0; }
+  kbd.cmd { color: var(--cmd); border-color: #4a5f86; } kbd.ctrl { color: var(--ctrl); border-color: #7d7252; }
+  kbd.opt { color: var(--opt); border-color: #557a52; } kbd.niri { color: var(--niri); border-color: #6c5a86; }
+  kbd.moon { color: var(--moon); border-color: #86644c; }
+  .plus { color: var(--faint); margin: 0 2px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px;
+         background: #313244; color: var(--dim); margin-left: 6px; vertical-align: 2px; }
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--panel); border-radius: 12px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card ol, .card ul { margin: 0; padding-left: 20px; color: var(--dim); }
+  .card li { margin: 4px 0; }
+  .warn { border-left: 3px solid var(--moon); }
+  footer { color: var(--faint); font-size: 13px; margin-top: 40px; }
+  @media (max-width: 860px) { .roles, .flow { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Keys: Mac and nixbox</h1>
+  <p class="sub">One scheme for the Mac, nixbox (streamed with Moonlight) and the Linux VM. Each modifier
+    has the same job everywhere, so Mac habits carry over to Linux. On Linux, keyd does the translating
+    (<code>nixos/common.nix</code>); with a PC keyboard plugged into nixbox, the Windows key is Cmd.</p>
+
+  <h2>The logic: one job per modifier</h2>
+  <div class="roles">
+    <div class="role cmd"><h3><kbd class="cmd">⌘ Cmd</kbd> apps</h3>
+      <p>Copy, paste, undo, save, find, tabs, quit. Plus line and document navigation
+      (Cmd+arrows), as on the Mac.</p></div>
+    <div class="role ctrl"><h3><kbd class="ctrl">⌃ Ctrl</kbd> terminal</h3>
+      <p>Ctrl+C stops a program, Ctrl+R searches history: what Ctrl does in the Mac's Terminal.
+      On the Mac, Ctrl+arrows switch Spaces.</p></div>
+    <div class="role opt"><h3><kbd class="opt">⌥ Opt</kbd> words</h3>
+      <p>Opt+arrows move by word, Opt+Backspace deletes a word, on both systems.</p></div>
+    <div class="role niri"><h3><kbd class="niri">⌃⌥ Ctrl+Opt</kbd> windows</h3>
+      <p>Niri, Linux's window manager. Add Shift to <em>move</em> instead of <em>focus</em>.
+      Nothing on the Mac uses it.</p></div>
+  </div>
+  <p class="note">Why Cmd and not Ctrl for copy/paste on Linux: it's Mac muscle memory, the VM already worked
+    that way, and leaving Ctrl alone keeps the terminal exactly like the Mac's: Cmd+C copies, Ctrl+C stops.</p>
+
+  <h2>Editing</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM</th></tr></thead>
+    <tbody>
+      <tr><td>Copy / paste / cut</td><td><kbd class="cmd">⌘C</kbd> <kbd class="cmd">⌘V</kbd> <kbd class="cmd">⌘X</kbd></td><td class="same">same, in terminals too</td></tr>
+      <tr><td>Undo / redo</td><td><kbd class="cmd">⌘Z</kbd> <kbd class="cmd">⇧⌘Z</kbd></td><td class="same">same (in a terminal, ⌘Z pauses the program; see below)</td></tr>
+      <tr><td>Select all / save / find</td><td><kbd class="cmd">⌘A</kbd> <kbd class="cmd">⌘S</kbd> <kbd class="cmd">⌘F</kbd></td><td class="same">same</td></tr>
+      <tr><td>New / close tab, new window</td><td><kbd class="cmd">⌘T</kbd> <kbd class="cmd">⌘W</kbd> <kbd class="cmd">⌘N</kbd></td><td class="same">same</td></tr>
+      <tr><td>Address bar / reload</td><td><kbd class="cmd">⌘L</kbd> <kbd class="cmd">⌘R</kbd></td><td class="same">same</td></tr>
+      <tr><td>Quit app</td><td><kbd class="cmd">⌘Q</kbd></td><td class="same">same</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Moving around in text</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM</th></tr></thead>
+    <tbody>
+      <tr><td>Word left / right</td><td><kbd class="opt">⌥←</kbd> <kbd class="opt">⌥→</kbd></td><td class="same">same</td></tr>
+      <tr><td>Line start / end</td><td><kbd class="cmd">⌘←</kbd> <kbd class="cmd">⌘→</kbd></td><td class="same">same</td></tr>
+      <tr><td>Top / bottom of document</td><td><kbd class="cmd">⌘↑</kbd> <kbd class="cmd">⌘↓</kbd></td><td class="same">same</td></tr>
+      <tr><td>Select while moving</td><td>add <kbd>⇧</kbd></td><td class="same">same</td></tr>
+      <tr><td>Delete word / to line start</td><td><kbd class="opt">⌥⌫</kbd> <kbd class="cmd">⌘⌫</kbd></td><td class="same">same</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Terminal</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Mac (iTerm)</th><th>nixbox and VM (Alacritty)</th></tr></thead>
+    <tbody>
+      <tr><td>Stop the running program</td><td><kbd class="ctrl">⌃C</kbd></td><td class="same">same</td></tr>
+      <tr><td>Copy / paste</td><td><kbd class="cmd">⌘C</kbd> <kbd class="cmd">⌘V</kbd></td><td class="same">same</td></tr>
+      <tr><td>Search history / find file</td><td><kbd class="ctrl">⌃R</kbd> <kbd class="ctrl">⌃T</kbd></td><td class="same">same (fzf)</td></tr>
+      <tr><td>Line start / end, word left / right</td><td><kbd class="cmd">⌘←</kbd> <kbd class="cmd">⌘→</kbd> <kbd class="opt">⌥←</kbd> <kbd class="opt">⌥→</kbd></td><td class="same">same</td></tr>
+      <tr><td>New terminal</td><td><kbd class="cmd">⌘T</kbd> (tab)</td><td><kbd class="niri">⌃⌥T</kbd> (window)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Apps and windows</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM (Niri)</th></tr></thead>
+    <tbody>
+      <tr><td>Launcher</td><td><kbd class="cmd">⌘Space</kbd></td><td class="same">same</td></tr>
+      <tr><td>Switch windows (recent)</td><td><kbd class="cmd">⌘Tab</kbd></td><td class="same">same</td></tr>
+      <tr><td>Close window</td><td><kbd class="cmd">⌘W</kbd></td><td><kbd class="cmd">⌘W</kbd> in the app, or <kbd class="niri">⌃⌥Q</kbd> (any window)</td></tr>
+      <tr><td>Focus next window / column</td><td><kbd class="cmd">⌘`</kbd> (same app)</td><td><kbd class="niri">⌃⌥←</kbd> <kbd class="niri">⌃⌥→</kbd> <kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd></td></tr>
+      <tr><td>Move window / column</td><td>(drag)</td><td><kbd class="niri">⌃⌥⇧</kbd><span class="plus">+</span>arrows</td></tr>
+      <tr><td>Overview of everything</td><td><kbd class="ctrl">⌃↑</kbd> Mission Control</td><td><kbd class="niri">⌃⌥O</kbd></td></tr>
+      <tr><td>Width ⅓ / ½ / ⅔, maximize</td><td>(drag)</td><td><kbd class="niri">⌃⌥R</kbd> cycle, <kbd class="niri">⌃⌥F</kbd> maximize</td></tr>
+      <tr><td>Full screen</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd></td><td><kbd class="niri">⌃⌥⇧F</kbd> (<kbd class="niri">⌃⌥G</kbd> keeps the window's own size)</td></tr>
+      <tr><td>Float / center</td><td>n/a</td><td><kbd class="niri">⌃⌥V</kbd> float, <kbd class="niri">⌃⌥C</kbd> center</td></tr>
+      <tr><td>Lock / session menu</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘Q</kbd></td><td><kbd class="niri">⌃⌥⇧⌫</kbd> lock, <kbd class="niri">⌃⌥⇧Esc</kbd> menu</td></tr>
+      <tr><td>All shortcuts</td><td>n/a</td><td><kbd class="niri">⌃⌥⇧/</kbd> (Niri lists them as Super+…)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Spaces and workspaces</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM (Niri)</th></tr></thead>
+    <tbody>
+      <tr><td>Next / previous</td><td><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> (Spaces, side by side)</td><td><kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd> (workspaces, stacked; past the top or bottom window)</td></tr>
+      <tr><td>Go to number</td><td><kbd class="ctrl">⌃1</kbd>…<kbd class="ctrl">⌃9</kbd> (if enabled)</td><td><kbd class="niri">⌃⌥1</kbd>…<kbd class="niri">⌃⌥9</kbd></td></tr>
+      <tr><td>Send window there</td><td>(drag in Mission Control)</td><td><kbd class="niri">⌃⌥⇧1</kbd>…<kbd class="niri">⌃⌥⇧9</kbd>, <kbd class="niri">⌃⌥⇧↑</kbd> <kbd class="niri">⌃⌥⇧↓</kbd></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Ctrl+arrows always mean the Mac's Spaces, so from inside the nixbox stream they take you back to the Mac.</p>
+
+  <h2>Between the Mac and nixbox</h2>
+  <div class="flow">
+    <div class="card"><h3>nixbox lives in its own full-screen Space</h3>
+      <ol>
+        <li>Moonlight: Display mode <b>Windowed</b>, connect to <b>Desktop</b>, then the window's green button: full screen in its own Space.</li>
+        <li>In the stream, every key goes to Linux.</li>
+        <li><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> leave for the next Mac Space <span class="tag">Hammerspoon</span></li>
+        <li>Coming back (<kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd>, <kbd class="cmd">⌘Tab</kbd>) hands the keys to Linux again <span class="tag">Hammerspoon</span></li>
+      </ol></div>
+    <div class="card"><h3>Moonlight's own keys <span class="tag">always work</span></h3>
+      <ul>
+        <li><kbd class="moon">⌃⌥⇧Z</kbd> release / take back keyboard and mouse</li>
+        <li><kbd class="moon">⌃⌥⇧Q</kbd> leave the stream (the desktop keeps running)</li>
+        <li><kbd class="moon">⌃⌥⇧S</kbd> stats &nbsp; <kbd class="moon">⌃⌥⇧M</kbd> mouse mode (games)</li>
+        <li><kbd class="moon">⌃⌥⇧V</kbd> type the Mac clipboard into Linux</li>
+      </ul></div>
+    <div class="card"><h3>The VM (VMware Fusion)</h3>
+      <ul>
+        <li>Same scheme once its rebuild and the Fusion change are done <span class="tag">pending</span></li>
+        <li><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘</kbd> release keyboard and mouse to the Mac</li>
+      </ul></div>
+    <div class="card warn"><h3>Known rough edges</h3>
+      <ul>
+        <li>Outside copy/paste/cut, <kbd class="cmd">⌘</kbd>+letter is <kbd class="ctrl">⌃</kbd>+letter in Linux, terminals included: there <kbd class="cmd">⌘Z</kbd> pauses the program and <kbd class="cmd">⌘W</kbd> deletes a word.</li>
+        <li>Avoid <kbd class="niri">⌃⌥⇧</kbd>+Q/Z/X/S/M/V/D for Niri: Moonlight owns those.</li>
+        <li>The Hammerspoon helper is new; if it misbehaves, use <kbd class="moon">⌃⌥⇧Z</kbd> then <kbd class="ctrl">⌃→</kbd>, and click to come back.</li>
+      </ul></div>
+  </div>
+
+  <footer>~/dotfiles/KEYS.html · keyd: nixos/common.nix · Niri: nixos/home/niri/config.kdl · Hammerspoon: hammerspoon/init.lua · 2026-12-19</footer>
+</main>
+</body>
+</html>

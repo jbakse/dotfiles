@@ -45,5 +45,7 @@ brew "mole"
 cask "openscad@snapshot"
 cask "usb-overdrive"
 cask "kopiaui"
+cask "hammerspoon" # Moonlight/Spaces helper for the nixbox stream (hammerspoon/init.lua)
+cask "moonlight" # streams nixbox (the Linux PC) to the Mac; see NixBoxPlan.md
 cask "cyberduck"
 cask "kirahowe/tap/editmd"

@@ -5,6 +5,30 @@
 let
   # the Mac's public ssh key (~/.ssh/id_rsa.pub)
   macKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCxJm7NZyJ0hSNi7ox0yBQ3HwRZ6kkRBnyWj3pDhmCbz+3DTsMzBNpX9MqcomNyrYbwV72O6lLaTdCVr5vUb2xVCbwSkyoE2+wMKKxJ3Hcxzet580S4DN+tt3swJS3/HOuBk4la1DEwc48agL7jKRwdbTbdi4lKer7HJ8DEmIo8zHaSFVnovuqIT3dVGzfGQKViNrqzF2ely3CIAisSnuABUr0gZE65y/Z35z0LJmx7beDsFaY3Ncwm8pBFRBdGREDKhoVfpM65jXvMjyYAQlAWz50UCEyi2hgdxyYr0D/b5qU3Fny7j/cB8RAWqZiNSUscN5J/tnZPR/tr5umr8Kj+SusYQnm59Wa+lRbwUv2h0sK4kbw+Dmk6p6S2LlM5FZTTIYaaDEAoh2Xhd1Ut3pMsMl87uMSSrmMayLPCX5yIakMIKveiM9FoivXkkjQp5OwBLmUWYluZJKApKNxRKAXWraOsivQSGkGTvwMaIcWb6IcQXYlRREWwzvsokiF5MKdrZG7pM0kJ1lKc4xTO5sxDaYQ970TV5hqlLsDrBM2DRAjWDz+e3VgFtma0Td5ObrLafzBZcZ6+ojgnuAkvhPbBBIyy6uHCfHL2trC5FG5Qo8XwhWTgzUwSa09boCMgcc8l0wA1TjC7wUBgZYBCP7Zat8ZbStjs1wTxGFPmT0zuYQ== jbakse@jbakse-mini.local";
+  # the keys Niri binds with Mod (see home/niri/config.kdl), for the Ctrl+Opt layer below
+  niriKeys =
+    (pkgs.lib.stringToCharacters "abcdefghijklmnopqrstuvwxyz0123456789")
+    ++ [
+      "left"
+      "right"
+      "up"
+      "down"
+      "home"
+      "end"
+      "pageup"
+      "pagedown"
+      "minus"
+      "equal"
+      "comma"
+      "dot"
+      "leftbrace"
+      "rightbrace"
+      "slash"
+      "esc"
+      "backspace"
+      "tab"
+      "space"
+    ];
 in
 {
   imports = [
@@ -22,6 +46,53 @@ in
     "nix-command"
     "flakes"
   ];
+
+  #/ keys: a Mac-like scheme, the same on every machine and with any keyboard (Moonlight
+  # from the Mac, the VM, or a PC keyboard, whose Windows key is Cmd). keyd remaps keys
+  # below the desktop, so it applies to every app.
+  #   Cmd       app commands (acts as Ctrl: Cmd+Z/S/A/F/T/W/N/L/R/Q...), plus:
+  #             Cmd+C/V/X copy/paste/cut (as Ctrl+Insert / Shift+Insert / Shift+Delete,
+  #             which also work in terminals, so Ctrl+C still interrupts there),
+  #             Cmd+arrows line start/end and top/bottom, Cmd+Backspace delete to line
+  #             start, Cmd+Space launcher, Cmd+Tab recent windows
+  #   Ctrl      Ctrl (terminal interrupt and readline keys, as in the Mac's Terminal)
+  #   Opt       Opt+arrows word left/right, Opt+Backspace/Delete delete a word
+  #   Ctrl+Opt  Niri (window management): keyd turns the chord into Super, Niri's Mod
+  # Ctrl+arrows are left alone: on the Mac they switch Spaces.
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings = {
+        "meta:C" = {
+          c = "C-insert";
+          v = "S-insert";
+          x = "S-delete";
+          left = "home";
+          right = "end";
+          up = "C-home";
+          down = "C-end";
+          backspace = "macro(S-home backspace)";
+          space = "M-d";
+          tab = "A-tab";
+        };
+        alt = {
+          left = "C-left";
+          right = "C-right";
+          backspace = "C-backspace";
+          delete = "C-delete";
+        };
+        # Ctrl+Opt+key -> Super+key (Shift passes through). keyd can't give a combined
+        # layer a modifier, so every key Niri uses is listed.
+        "control+alt" = builtins.listToAttrs (
+          map (k: {
+            name = k;
+            value = "M-${k}";
+          }) niriKeys
+        );
+      };
+    };
+  };
 
   #/ ssh: how the Mac runs commands on the machine (linux-vm rebuild). Key only, no passwords.
   services.openssh = {

@@ -59,3 +59,7 @@ uv tool install osxphotos
 # into the installer, and run nixos/install.sh with DISK set to the NVMe disk.
 # day to day: linux-vm start | stop | rebuild
 mkdir -p ~/linux-shared
+
+# Hammerspoon: Moonlight/Spaces helper for the nixbox stream (config in hammerspoon/).
+# Needs System & App Protection Override (Accessibility) in System Settings.
+defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/dotfiles/hammerspoon/init.lua"
