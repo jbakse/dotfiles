@@ -130,6 +130,20 @@ processing, ~16 ms added in total over Wi-Fi with frame pacing off. Options for 
 turn off `nvenc_twopass`, try H.264, encode on the CPU's Intel UHD 630 (enable it in the
 BIOS), or a newer GPU (any RTX card).
 
+### Later: 4K for work (decided 2026-12-19: try 1, maybe 2)
+
+1. **Faster encoder settings (try first, ~10 minutes).** In `streaming.nix`'s Sunshine
+   settings: `nvenc_preset = 1` (fastest), `nvenc_twopass = "disabled"`, and if still
+   short of 60 fps, H.264 instead of HEVC (Moonlight's codec setting). Raise the bitrate
+   to make up for the lower quality per bit. Test at 4K with the stats overlay (host
+   processing time needs to be under 16.7 ms). Do it together with the 4K work setup
+   (Niri at `3840x2160@59.997`, scale 1.5; see the `output "HDMI-A-1"` block).
+2. **Maybe: the CPU's Intel UHD 630 (Quick Sync).** Enable the iGPU in the BIOS and
+   have Sunshine encode with VA-API. It can do 4K60 HEVC, but capturing from the NVIDIA
+   card and encoding on Intel is fiddly on Linux.
+3. **Not now: a newer GPU.** Any RTX 20-series or later, Intel Arc, or recent AMD card
+   encodes 4K60 easily (RTX 40-series and Arc also do AV1).
+
 - **Encoding.** 4K60 needs the GPU's hardware video encoder: NVENC on NVIDIA,
   VA-API on AMD and Intel. The GPU decides how well this works.
 - **Capture under Niri.** Sunshine's KMS capture reads the screen straight from the
@@ -185,6 +199,85 @@ Moonlight.
   launch it directly.
 
 Done when: a Steam game installs, runs through Proton, and plays over Moonlight.
+
+## Keyboard and switching plan (proposed, 2026-12-19)
+
+Goal: the box is one full-screen Space on the Mac. While it's in front, every key goes to
+Linux, except Ctrl+←/→, which switch Mac Spaces and hand the keyboard back to the Mac;
+moving back into the box's Space hands it to Linux again. In Linux, copy/paste and text
+navigation work as on the Mac, the same on nixbox and in the VM.
+
+### A. Mac side: Moonlight as its own Space
+
+- Moonlight settings: **Fullscreen**, **Capture system keyboard shortcuts: Always** (so
+  Cmd+Tab, Cmd+Space, Cmd+arrows reach Linux), **Optimize mouse for remote desktop** on
+  (an absolute pointer; Ctrl+Opt+Shift+M switches to game mode).
+- Check that full screen gets its own Space. If not, use Borderless windowed plus
+  macOS's own full screen (green button / Ctrl+Cmd+F).
+- The catch: with keys captured, Ctrl+←/→ go to Linux too. Ways out, cheapest first:
+  1. **Gestures** (trackpad swipe, Magic Mouse) switch Spaces regardless of capture.
+  2. **Ctrl+Opt+Shift+Z** (Moonlight's release), then Ctrl+←/→.
+  3. **A small Mac helper** (Hammerspoon, or Karabiner-Elements): while Moonlight is in
+     front, Ctrl+←/→ sends Moonlight its release chord, then switches Space; when
+     Moonlight comes back to the front, it recaptures. Costs: one more app with input
+     permission (Hammerspoon: System & App Protection Override; Karabiner: a driver).
+     Unknown until tested: whether the helper sees keys before Moonlight's grab does.
+- First, test (1) and (2), and whether Moonlight recaptures by itself when you return to
+  its Space. Only build (3) if needed.
+
+### B. Linux side: one Mac-like key scheme
+
+Roles, as on the Mac:
+- **Cmd = app commands and Mac text navigation.** Copy, paste, undo, save, find, tabs;
+  Cmd+←/→ line start/end, Cmd+↑/↓ top/bottom.
+- **Ctrl = Ctrl.** Terminal interrupt (Ctrl+C), readline keys. This is how Terminal on
+  the Mac already works, and it removes the VM's Alacritty workaround (Ctrl+C copies,
+  Ctrl+Shift+C interrupts).
+- **Opt = words.** Opt+←/→ word left/right, Opt+Backspace delete word.
+- **Ctrl+Opt = Niri** (window management), like Rectangle-style tools on the Mac. Cmd
+  can't stay Niri's key once it belongs to apps: they collide on T, F, W, R, D, O, L,
+  H, Q and all the arrows. Ctrl+arrows are free in Linux, left for Mac Spaces.
+
+Why Cmd for copy/paste, not Ctrl: Mac muscle memory, the VM already does it, and with
+Ctrl left as Ctrl the terminal behaves like the Mac's (Cmd+C copies, Ctrl+C interrupts).
+
+How: **keyd**, a key remapper that works below the compositor (any app, Moonlight or a
+real keyboard), configured in Nix (`services.keyd`):
+- Cmd layer: acts as Ctrl (so Cmd+Z/S/A/F/T/W/N/L/R/P/O/Q/+/- are the app's Ctrl
+  shortcuts), except:
+  - Cmd+C / V / X → Ctrl+Insert / Shift+Insert / Shift+Delete: copy, paste, cut in
+    GUI apps *and* terminals, without sending the terminal a Ctrl+C.
+  - Cmd+←/→ → Home/End; Cmd+↑/↓ → Ctrl+Home/End (with Shift: select);
+    Cmd+Backspace → delete to line start.
+  - Cmd+Space → launcher; Cmd+Tab → recent windows.
+- Opt layer: ←/→ → Ctrl+←/→; Backspace → Ctrl+Backspace. Other Opt combos pass through.
+- Ctrl+Opt → Super, so Niri's config keeps `Mod` as is. Niri binds that use Mod+Ctrl
+  (move column/window) can't work (Ctrl is already in the chord): move them to
+  Mod+Shift (the box has one screen, so the monitor binds there can go). Avoid
+  Mod+Shift+Q/Z/X/S/M/V/D: Ctrl+Opt+Shift+letter is Moonlight's own prefix.
+- Terminal: Alacritty binds Ctrl+Insert/Shift+Insert to the clipboard and drops the
+  Ctrl+C hack; zsh binds Home/End, Ctrl+←/→ and Ctrl+Backspace.
+- Same scheme in the VM: keyd in `common.nix`, and turn off Fusion's Cmd mappings (keep
+  its Ungrab/Fullscreen keys). On the box with a PC keyboard, the Windows key is Cmd.
+
+Known trade-offs:
+- Cmd+letter becomes Ctrl+letter everywhere, terminal included: there Cmd+Z suspends
+  the running program, Cmd+W deletes a word, Cmd+A jumps to line start. Copy/paste are
+  the exception (Insert-based). App-aware remapping (Toshy) could fix terminals but is
+  heavy and its Niri support is uncertain; revisit only if this bites.
+- A few apps ignore Ctrl+Insert/Shift+Insert; fall back to Cmd→Ctrl+C/V for them.
+
+Rejected: Ctrl-based copy/paste on Linux (fights Mac habits and the VM); swapping Cmd
+and Ctrl outright (breaks terminal Ctrl+C and Niri's keys).
+
+### Order
+
+1. You: the Moonlight tests in A (10 minutes, no installs).
+2. keyd and the Niri rebinding on nixbox; Alacritty, zsh, welcome messages; test list:
+   copy/paste in Firefox, VS Code, Alacritty, Nautilus; line/word navigation and
+   selection in each; Niri moves; Ctrl+C in a terminal still interrupts.
+3. The Mac helper (A.3), if gestures or the two-step release aren't good enough.
+4. The same scheme in the VM; Fusion's Cmd mappings off.
 
 ## Phase 3: make it feel like the VM
 
