@@ -64,7 +64,13 @@ in
     keyboards.default = {
       ids = [ "*" ];
       settings = {
-        "meta:C" = {
+        # Cmd switches to the "mac" layer, which acts as Ctrl except for the keys listed.
+        # (Redefining keyd's built-in meta layer as meta:C leaves plain Cmd+letter as Super.)
+        main = {
+          leftmeta = "layer(mac)";
+          rightmeta = "layer(mac)";
+        };
+        "mac:C" = {
           c = "C-insert";
           v = "S-insert";
           x = "S-delete";
@@ -74,6 +80,12 @@ in
           down = "C-end";
           backspace = "macro(S-home backspace)";
           space = "M-d";
+          # Cmd+Tab: Niri's window switcher (Alt+Tab). Niri keeps it open while Alt is held,
+          # so the switcher layer holds Alt for as long as Cmd is: tap Tab to step, let go of
+          # Cmd to pick, as on the Mac.
+          tab = "swapm(switcher, A-tab)";
+        };
+        "switcher:A" = {
           tab = "A-tab";
         };
         alt = {

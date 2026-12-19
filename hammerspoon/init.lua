@@ -1,83 +1,97 @@
--- Hammerspoon: Moonlight (the nixbox stream) and Mac Spaces.
+-- Hammerspoon: F13 switches between the nixbox stream (Moonlight) and the Mac.
 --
--- While the stream is in front, Moonlight captures every key, Ctrl+←/→ included, so they
--- go to Linux instead of switching Mac Spaces, and when you come back to the stream it
--- doesn't take the keyboard again until you click. This makes it one keypress each way:
---   Ctrl+←/→ in the stream  releases the keyboard (Moonlight's Ctrl+Opt+Shift+Z) and
---                           switches Space
---   arriving at the stream  (Ctrl+←/→, Cmd+Tab, clicking its Dock icon) gives Linux the
---                           keyboard again (the same chord)
--- Moonlight's Ctrl+Opt+Shift+Z toggles, and Hammerspoon can't ask Moonlight whether it's
--- capturing, so `captured` is this script's own guess, kept in step with presses of that
--- chord and with clicks in the stream. Config: ~/dotfiles/hammerspoon (set as
--- Hammerspoon's config file by setup.zsh). Plan: ~/dotfiles/NixBoxPlan.md.
+--   F13 on the Mac     brings the stream forward (macOS switches to its Space) and gives
+--                      Linux the keyboard (Moonlight's Ctrl+Opt+Shift+Z)
+--   F13 in the stream  goes back to the Mac app you were last using (and its Space);
+--                      Moonlight lets go of the keyboard when it loses focus
+-- With Moonlight set to capture system shortcuts Always, every other key (Cmd+Tab,
+-- Cmd+Space, Ctrl+arrows...) goes to Linux while in the stream. F13 never reaches Linux.
+-- It's caught with an event tap, not hs.hotkey: Moonlight's capture switches off the
+-- system's hotkeys. Config: ~/dotfiles/hammerspoon (set as Hammerspoon's config file by
+-- setup.zsh). Plan: ~/dotfiles/NixBoxPlan.md.
 
 local MOONLIGHT = "Moonlight"
-local LEFT, RIGHT = 123, 124
-local Z = hs.keycodes.map["z"]
+local F13 = hs.keycodes.map["f13"]
 local types = hs.eventtap.event.types
+local log = hs.logger.new("moonlight", "info")
 
-local captured = false
-local ignoreChordUntil = 0 -- our own synthetic chord shouldn't flip `captured` again
+local lastMacApp = nil -- where F13 in the stream goes back to
 
 local function moonlightInFront()
   local app = hs.application.frontmostApplication()
   return app ~= nil and app:name() == MOONLIGHT
 end
 
-local function toggleCapture()
-  ignoreChordUntil = hs.timer.secondsSinceEpoch() + 0.5
-  hs.eventtap.keyStroke({ "ctrl", "alt", "shift" }, "z", 0)
-  captured = not captured
+-- Moonlight's capture chord, pressed the way a keyboard does it: each modifier as its own
+-- key event, and every event carrying the modifiers held at that moment. (Moonlight read
+-- the plain Z flags alone as just "z".)
+local function sendCaptureChord()
+  local ev = hs.eventtap.event.newKeyEvent
+  local steps = {
+    { "ctrl", true, { ctrl = true } },
+    { "alt", true, { ctrl = true, alt = true } },
+    { "shift", true, { ctrl = true, alt = true, shift = true } },
+    { "z", true, { ctrl = true, alt = true, shift = true } },
+    { "z", false, { ctrl = true, alt = true, shift = true } },
+    { "shift", false, { ctrl = true, alt = true } },
+    { "alt", false, { ctrl = true } },
+    { "ctrl", false, {} },
+  }
+  for i, st in ipairs(steps) do
+    local e = ev({}, st[1], st[2])
+    e:setFlags(st[3])
+    hs.timer.doAfter(0.03 * i, function() e:post() end)
+  end
 end
 
-local function onlyCtrl(f)
-  return f.ctrl and not (f.alt or f.cmd or f.shift or f.fn)
-end
-
-keyTap = hs.eventtap.new({ types.keyDown, types.leftMouseDown }, function(ev)
-  if not moonlightInFront() then return false end
-  if ev:getType() == types.leftMouseDown then
-    captured = true -- a click in the stream makes Moonlight capture
-    return false
+local function toStream()
+  local front = hs.application.frontmostApplication()
+  if front and front:name() ~= MOONLIGHT then lastMacApp = front end
+  local app = hs.application.get(MOONLIGHT)
+  if not app then
+    hs.application.launchOrFocus(MOONLIGHT) -- not running: just open it
+    return
   end
-  local code, f = ev:getKeyCode(), ev:getFlags()
-  if code == Z and f.ctrl and f.alt and f.shift and not f.cmd then
-    if hs.timer.secondsSinceEpoch() > ignoreChordUntil then captured = not captured end
-    return false
-  end
-  if captured and onlyCtrl(f) and (code == LEFT or code == RIGHT) then
-    toggleCapture() -- release the keyboard...
-    hs.timer.doAfter(0.15, function() -- ...then let macOS have the Space switch
-      hs.eventtap.keyStroke({ "ctrl" }, code == LEFT and "left" or "right", 0)
-    end)
-    return true
-  end
-  return false
-end)
-keyTap:start()
-
--- arriving at the stream: take the keyboard for Linux
-local function maybeCapture()
-  hs.timer.doAfter(0.4, function()
-    if moonlightInFront() and not captured then
-      local win = hs.window.frontmostWindow()
-      if win and win:isFullScreen() then toggleCapture() end
+  local win = app:mainWindow()
+  if win then win:focus() else app:activate(true) end
+  -- give the Space animation time to finish, then capture
+  hs.timer.doAfter(0.7, function()
+    if moonlightInFront() then
+      log.i("in the stream: sending the capture chord")
+      sendCaptureChord()
     end
   end)
 end
 
-appWatcher = hs.application.watcher.new(function(name, event)
-  if name ~= MOONLIGHT then return end
-  if event == hs.application.watcher.activated then
-    maybeCapture()
-  elseif event == hs.application.watcher.deactivated then
-    captured = false -- Moonlight lets go of the keyboard when it loses focus
+local function toMac()
+  log.i("leaving the stream")
+  if lastMacApp and lastMacApp:isRunning() then
+    lastMacApp:activate()
+  else
+    hs.application.launchOrFocus("Finder")
   end
+end
+
+-- remember the last Mac app, so F13 can go back to it
+appWatcher = hs.application.watcher.new(function(name, event, app)
+  if event == hs.application.watcher.activated and name ~= MOONLIGHT then lastMacApp = app end
 end)
 appWatcher:start()
 
-spaceWatcher = hs.spaces.watcher.new(maybeCapture)
-spaceWatcher:start()
+f13Tap = hs.eventtap.new({ types.keyDown, types.keyUp }, function(ev)
+  if ev:getKeyCode() ~= F13 then return false end
+  local f = ev:getFlags()
+  if f.cmd or f.alt or f.ctrl or f.shift then return false end
+  if ev:getType() == types.keyDown and ev:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
+    hs.timer.doAfter(0, function()
+      if moonlightInFront() then toMac() else toStream() end
+    end)
+  end
+  return true -- swallow F13 (down and up), so Linux never sees it
+end)
+f13Tap:start()
 
-hs.alert.show("Hammerspoon: Moonlight Space keys ready")
+require("hs.ipc") -- lets the `hs` command line tool talk to Hammerspoon
+hs.ipc.cliInstall("/opt/homebrew")
+
+hs.alert.show("Hammerspoon: F13 switches Mac ↔ nixbox")

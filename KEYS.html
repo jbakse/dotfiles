@@ -138,16 +138,16 @@
       <tr><td>Send window there</td><td>(drag in Mission Control)</td><td><kbd class="niri">⌃⌥⇧1</kbd>…<kbd class="niri">⌃⌥⇧9</kbd>, <kbd class="niri">⌃⌥⇧↑</kbd> <kbd class="niri">⌃⌥⇧↓</kbd></td></tr>
     </tbody>
   </table>
-  <p class="note">Ctrl+arrows always mean the Mac's Spaces, so from inside the nixbox stream they take you back to the Mac.</p>
+  <p class="note">Inside the nixbox stream, Ctrl+arrows go to Linux too. F13 is the way back to the Mac.</p>
 
   <h2>Between the Mac and nixbox</h2>
   <div class="flow">
-    <div class="card"><h3>nixbox lives in its own full-screen Space</h3>
+    <div class="card"><h3>F13 switches between the Mac and nixbox</h3>
       <ol>
-        <li>Moonlight: Display mode <b>Windowed</b>, connect to <b>Desktop</b>, then the window's green button: full screen in its own Space.</li>
-        <li>In the stream, every key goes to Linux.</li>
-        <li><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> leave for the next Mac Space <span class="tag">Hammerspoon</span></li>
-        <li>Coming back (<kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd>, <kbd class="cmd">⌘Tab</kbd>) hands the keys to Linux again <span class="tag">Hammerspoon</span></li>
+        <li>Moonlight: Display mode <b>Windowed</b>, capture system keyboard shortcuts <b>Always</b>, connect to <b>Desktop</b>, then the green button: full screen in its own Space.</li>
+        <li><kbd class="moon">F13</kbd> on the Mac: jump to the stream and give Linux the keyboard <span class="tag">Hammerspoon</span></li>
+        <li><kbd class="moon">F13</kbd> in the stream: back to the Mac app you were using <span class="tag">Hammerspoon</span></li>
+        <li>In the stream every other key goes to Linux, so <kbd class="cmd">⌘Tab</kbd> and <kbd class="cmd">⌘Space</kbd> work there.</li>
       </ol></div>
     <div class="card"><h3>Moonlight's own keys <span class="tag">always work</span></h3>
       <ul>
@@ -165,7 +165,7 @@
       <ul>
         <li>Outside copy/paste/cut, <kbd class="cmd">⌘</kbd>+letter is <kbd class="ctrl">⌃</kbd>+letter in Linux, terminals included: there <kbd class="cmd">⌘Z</kbd> pauses the program and <kbd class="cmd">⌘W</kbd> deletes a word.</li>
         <li>Avoid <kbd class="niri">⌃⌥⇧</kbd>+Q/Z/X/S/M/V/D for Niri: Moonlight owns those.</li>
-        <li>The Hammerspoon helper is new; if it misbehaves, use <kbd class="moon">⌃⌥⇧Z</kbd> then <kbd class="ctrl">⌃→</kbd>, and click to come back.</li>
+        <li>If F13 misbehaves: <kbd class="moon">⌃⌥⇧Z</kbd> releases the keyboard, and a click in the stream takes it back.</li>
       </ul></div>
   </div>
 
