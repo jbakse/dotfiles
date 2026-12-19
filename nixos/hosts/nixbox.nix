@@ -1,7 +1,7 @@
 # nixbox: the PC (NZXT N7 Z490, Intel i5-10600K, 32 GB, GeForce GTX 970, Samsung 970 EVO
 # Plus 1 TB). Plan and status: ~/dotfiles/NixBoxPlan.md. The disks and kernel modules
 # found at install are in nixbox-hardware.nix.
-{ config, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ../common.nix
@@ -34,6 +34,26 @@
     modesetting.enable = true; # needed by Wayland compositors such as Niri
     nvidiaSettings = false;
   };
+
+  #/ headless: a virtual monitor on the card's HDMI port, so the GPU drives a display
+  # (and Sunshine has a screen to stream) with no monitor attached. The kernel is told a
+  # monitor is connected there, described by nixbox-virtual-display.edid: the HP Z27s's
+  # EDID, renamed "nixbox virt", with HDMI 1.4 and HDMI Forum blocks added (up to 600 MHz):
+  # without them the driver assumes an old 165 MHz HDMI link and drops every mode above
+  # 1080p. Modes: 4K60, 1440p60 and the usual lower ones. An HDMI dummy plug was tried
+  # first, but this card's HDMI port never detected it.
+  hardware.display.edid.packages = [
+    (pkgs.runCommand "nixbox-virtual-display-edid" { } ''
+      mkdir -p $out/lib/firmware/edid
+      cp ${./nixbox-virtual-display.edid} $out/lib/firmware/edid/nixbox-virtual.bin
+    '')
+  ];
+  hardware.display.outputs."HDMI-A-1" = {
+    edid = "nixbox-virtual.bin";
+    mode = "e"; # connected, whether or not anything is plugged in
+  };
+  # the NVIDIA driver starts in the initrd (see above), so the EDID has to be there too
+  boot.initrd.extraFirmwarePaths = [ "edid/nixbox-virtual.bin" ];
 
   # compressed swap in memory (32 GB of RAM, no swap partition)
   zramSwap.enable = true;

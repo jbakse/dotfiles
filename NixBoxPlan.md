@@ -135,7 +135,13 @@ BIOS), or a newer GPU (any RTX card).
 - **Capture under Niri.** Sunshine's KMS capture reads the screen straight from the
   GPU and works with any compositor (it needs `capSysAdmin`). Input arrives through a
   virtual keyboard and mouse (uinput), so Mac keys and mouse work in Linux.
-- **No monitor.** With nothing plugged in, the GPU may not drive a display at all.
+- **No monitor: done in software.** The kernel is told a monitor is on the card's HDMI
+  port (`hardware.display.outputs."HDMI-A-1"`, `video=HDMI-A-1:e`) and given an EDID
+  (`hosts/nixbox-virtual-display.edid`: the HP's, renamed "nixbox virt", with HDMI and
+  HDMI Forum blocks added so the driver allows 4K60 and 1440p60 over HDMI). NVIDIA's
+  driver honours it. A 4K60 HDMI dummy plug was tried first: it works on the Mac, but
+  the GTX 970's HDMI port never detected it, even after a cold start.
+- *(Original note)* With nothing plugged in, the GPU may not drive a display at all.
   Simplest fix: a 4K60-capable HDMI or DisplayPort dummy plug (about $10). Software
   alternatives (a virtual display in the kernel or the compositor) are possible but
   fiddlier; try them only if we want to avoid the plug.
