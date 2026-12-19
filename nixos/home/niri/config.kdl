@@ -337,6 +337,20 @@ window-rule {
 }
 
 // Open the Firefox picture-in-picture player as floating by default.
+// No hot corners: moving the pointer into the top-left corner doesn't open the overview.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// Steam's Big Picture mode (the controller-friendly interface, also launched by the
+// "Steam Big Picture" entry in Moonlight) opens full screen.
+window-rule {
+    match app-id="steam" title="^Steam Big Picture Mode$"
+    open-fullscreen true
+}
+
 window-rule {
     // This app-id regular expression will work for both:
     // - host Firefox (app-id is "firefox")

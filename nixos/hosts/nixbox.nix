@@ -6,6 +6,7 @@
   imports = [
     ../common.nix
     ../gaming.nix
+    ../streaming.nix
     ./nixbox-hardware.nix
   ];
 

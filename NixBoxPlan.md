@@ -5,7 +5,7 @@ the same shell and dev tools), configured from this repo. First with its own mon
 keyboard, then headless: streamed to the Mac as a full-screen space, with a shared
 clipboard and a shared folder, so switching to Linux feels like switching to the VM.
 
-Status (2026-12-19): Phase 1 done. NixOS installed on the Samsung, Niri running on
+Status (2026-12-19): Phase 1 done; Phase 2 streaming works over Wi-Fi. NixOS installed on the Samsung, Niri running on
 the GTX 970 at 4K60 over DisplayPort on the HP, Wi-Fi working, Steam installed
 (Phase 2b config done, games not yet tested). Next: Phase 2, streaming.
 
@@ -94,9 +94,39 @@ from the Mac applies config changes.
 
 ## Phase 2: headless streaming to the Mac
 
-Working assumption: **Sunshine** (streaming server) on the box and **Moonlight**
-(client) on the Mac. Both are free and open source, Sunshine is packaged in NixOS
-(`services.sunshine`), and Moonlight can run full screen in its own Space on the Mac.
+**Sunshine** (streaming server) on the box and **Moonlight** (client) on the Mac. Both
+are free and open source, Sunshine is packaged in NixOS (`services.sunshine`), and
+Moonlight can run full screen in its own Space on the Mac.
+
+Status (2026-12-19): streaming works over Wi-Fi. Config in `nixos/streaming.nix`.
+What it took:
+- **Sunshine built with CUDA** (`pkgs.sunshine.override { cudaSupport = true; }`); the
+  default build can't use NVENC. Compiles on the box (~15–30 min after nixpkgs updates).
+- **`capture = "kms"`.** Left to choose, Sunshine tries the desktop portal first, which
+  Niri's portals can't serve for remote desktop, and stalls without listening.
+- **`csrf_allowed_origins = "https://nixbox.local:47990"`**, or the web UI refuses
+  requests when opened from the Mac.
+- **Pairing:** enter Moonlight's PIN in the web UI (PIN tab); the API needs a pairing
+  ID only the web UI has. Keep to one pairing attempt: a second one from the same Mac
+  fails with "a pairing session with this uniqueid already exists" (409) until
+  Sunshine restarts (`systemctl --user restart sunshine`).
+- Web UI login is in `NIXBOX_PASSWORDS.md`.
+
+**Moonlight app list: done, defined in Nix** (`services.sunshine.applications` in
+`nixos/streaming.nix`; so apps can't be edited in the web UI):
+- **Desktop:** the screen stays as it is (4K); Sunshine scales to Moonlight's resolution.
+- **Desktop (match):** the `stream-mode` script switches the screen to the resolution and
+  frame rate Moonlight asked for (`SUNSHINE_CLIENT_WIDTH/HEIGHT/FPS`) with `niri msg
+  output … mode`, scaling with it so the layout stays 2560x1440 (4K at 1.5x, 1440p at
+  1x), and switches back when the stream ends. A size the screen can't do is left alone.
+- **Steam Big Picture:** opens Big Picture (full screen, by a Niri window rule) and closes
+  it when the stream ends.
+
+**4K is limited by the GTX 970's encoder, not the network:** 4K streams at ~55 fps with
+~26 ms host processing (over the 16.7 ms frame budget). 1440p: locked 60 fps, ~8 ms host
+processing, ~16 ms added in total over Wi-Fi with frame pacing off. Options for 4K60:
+turn off `nvenc_twopass`, try H.264, encode on the CPU's Intel UHD 630 (enable it in the
+BIOS), or a newer GPU (any RTX card).
 
 - **Encoding.** 4K60 needs the GPU's hardware video encoder: NVENC on NVIDIA,
   VA-API on AMD and Intel. The GPU decides how well this works.
