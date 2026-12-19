@@ -39,6 +39,22 @@ let
         ;;
     esac
   '';
+
+  # tile pictures for Moonlight (portrait, like game box art), in the desktop's colours
+  tile =
+    name: accent: title: subtitle:
+    pkgs.runCommand "sunshine-${name}.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+      font=${pkgs.inter}/share/fonts/truetype/InterVariable.ttf
+      magick -size 600x800 xc:'#1e1e2e' \
+        -fill '#313244' -draw 'roundrectangle 90,190 510,460 24,24' \
+        -fill '${accent}' -draw 'roundrectangle 110,210 490,440 12,12' \
+        -fill '#313244' -draw 'rectangle 270,460 330,520' -draw 'roundrectangle 200,515 400,535 10,10' \
+        -font "$font" -fill '#cdd6f4' -pointsize 64 -gravity north -annotate +0+580 '${title}' \
+        -fill '#a6adc8' -pointsize 34 -annotate +0+675 '${subtitle}' \
+        $out
+    '';
+  desktopTile = tile "desktop" "#89b4fa" "Desktop" "screen stays 4K";
+  matchedTile = tile "matched" "#cba6f7" "Matched" "screen follows stream";
 in
 {
   services.sunshine = {
@@ -63,12 +79,13 @@ in
       {
         # the screen stays as it is; Sunshine scales to Moonlight's resolution
         name = "Desktop";
-        image-path = "desktop.png";
+        image-path = "${desktopTile}";
       }
       {
         # the screen switches to Moonlight's resolution for the stream, then back
-        name = "Desktop (match)";
-        image-path = "desktop.png";
+        # short name: Moonlight cuts long names off on its tiles
+        name = "Matched";
+        image-path = "${matchedTile}";
         prep-cmd = [
           {
             do = "${streamMode} start";
