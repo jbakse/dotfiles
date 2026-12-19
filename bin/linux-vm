@@ -13,7 +13,7 @@
 # The VM's configuration lives in ~/dotfiles/nixos. The VM cannot see the
 # dotfiles repo, only ~/linux-shared (mounted at /mnt/shared in Linux), so
 # `rebuild` first copies the configuration to ~/linux-shared/nixos.
-# Commands reach the VM over ssh, using the Mac's key (see configuration.nix).
+# Commands reach the VM over ssh, using the Mac's key (see nixos/common.nix).
 
 VMX=~/"Virtual Machines.localized/NixOS.vmwarevm/NixOS.vmx"
 VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"

@@ -1,0 +1,41 @@
+#!/bin/zsh
+# nixbox: manage the NixOS PC (nixbox) from the Mac.
+#
+#   nixbox status       up / down
+#   nixbox rebuild      apply ~/dotfiles/nixos to the box (the box must be on)
+#   nixbox run CMD..    run a command on the box as root
+#   nixbox ssh          open a shell on the box as jbakse
+#   nixbox reboot       restart the box
+#   nixbox stop         shut the box down cleanly
+#
+# The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
+# (hosts/nixbox.nix). `rebuild` copies nixos/ to /root/nixos on the box and builds it
+# there (the Mac can't build x86 Linux). Commands reach it over ssh as nixbox.local,
+# using the Mac's key. Plan and status: ~/dotfiles/NixBoxPlan.md.
+
+HOST=${NIXBOX_HOST:-nixbox.local}
+SRC=${0:A:h:h}/nixos
+SSH_OPTS=(-o UserKnownHostsFile=$HOME/.ssh/known_hosts_nixbox -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8)
+
+up() { ssh $SSH_OPTS -o BatchMode=yes -o ConnectTimeout=3 root@$HOST true 2>/dev/null; }
+box() { ssh $SSH_OPTS "$1@$HOST" "${@:2}"; }
+
+case "$1" in
+  status) up && echo up || echo down ;;
+  rebuild)
+    up || { echo "nixbox: can't reach $HOST (is it on?)" >&2; exit 1; }
+    rsync -a --delete --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}" "$SRC/" "root@$HOST:/root/nixos/" || exit 1
+    box root nixos-rebuild switch --flake /root/nixos#nixbox
+    ;;
+  run)
+    shift
+    box root "$@"
+    ;;
+  ssh) box jbakse ;;
+  reboot) box root systemctl reboot ;;
+  stop) box root systemctl poweroff ;;
+  *)
+    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac

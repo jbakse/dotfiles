@@ -1,8 +1,10 @@
 # Claude Desktop (Linux beta), repackaged from Anthropic's official arm64 .deb.
 # Anthropic only supports Ubuntu/Debian, so this is unofficial packaging of the
-# official app. To update: find the newest version in
+# official app. Built for arm64 (the VM) and amd64 (nixbox). To update: find the newest
+# version in both
 #   https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-arm64/Packages
-# and copy its Version and SHA256 here.
+#   https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages
+# and copy its Version and each SHA256 here.
 {
   lib,
   stdenv,
@@ -47,10 +49,24 @@ stdenv.mkDerivation rec {
   pname = "claude-desktop";
   version = "5.11492.5";
 
-  src = fetchurl {
-    url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_arm64.deb";
-    sha256 = "fe6cd8a70f96b96eb4e6b647300cfaee6aaff4ce133a0fbbe11c2cdb775f5a6a";
-  };
+  src =
+    let
+      debs = {
+        aarch64-linux = {
+          arch = "arm64";
+          sha256 = "fe6cd8a70f96b96eb4e6b647300cfaee6aaff4ce133a0fbbe11c2cdb775f5a6a";
+        };
+        x86_64-linux = {
+          arch = "amd64";
+          sha256 = "b96208b207e450b740f7dbe304f6077fed80e7f3d37ddd545991c4e8201564cf";
+        };
+      };
+      deb = debs.${stdenv.hostPlatform.system};
+    in
+    fetchurl {
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_${deb.arch}.deb";
+      inherit (deb) sha256;
+    };
 
   nativeBuildInputs = [
     dpkg
@@ -129,7 +145,10 @@ stdenv.mkDerivation rec {
     description = "Claude desktop app (Linux beta), repackaged from Anthropic's .deb";
     homepage = "https://code.claude.com/docs/en/desktop-linux";
     license = lib.licenses.unfree;
-    platforms = [ "aarch64-linux" ];
+    platforms = [
+      "aarch64-linux"
+      "x86_64-linux"
+    ];
     mainProgram = "claude-desktop";
   };
 }

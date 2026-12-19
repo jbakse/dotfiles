@@ -1,5 +1,8 @@
 # Dev tools and the shell: the parts of the Mac terminal setup worth having on Linux.
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
+let
+  vm = config.networking.hostName == "linux";
+in
 {
   nixpkgs.config.allowUnfree = true; # Claude Code and VS Code are not open source
 
@@ -103,7 +106,7 @@
       echo -e " \033[33mnode\033[0m / \033[33mpnpm\033[0m    Node 24"
       echo -e " \033[33mnethack\033[0m        the classic dungeon game"
       echo
-      echo -e " \033[1;36mniri\033[0m (Mod is the Cmd key)"
+      echo -e " \033[1;36mniri\033[0m (Mod is the Cmd key on a Mac keyboard)"
       echo -e " \033[33mMod+T\033[0m          terminal"
       echo -e " \033[33mMod+D\033[0m          app launcher"
       echo -e " \033[33mMod+Q\033[0m          close window"
@@ -119,15 +122,31 @@
       echo -e " \033[33mMod+Shift+Esc\033[0m  session menu (log out, reboot, power off)"
       echo -e " \033[33mMod+Shift+/\033[0m    all shortcuts (custom ones above may be missing)"
       echo
-      echo -e " \033[1;36mvmware\033[0m"
-      echo -e " \033[33mCtrl+Cmd\033[0m       release keyboard and mouse to the Mac"
-      echo -e " \033[33mCtrl+Cmd+F\033[0m     Fusion fullscreen"
-      echo
-      echo -e " \033[1;36mthis machine\033[0m"
-      echo -e " \033[33m~/shared\033[0m       the Mac's ~/linux-shared folder"
-      echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mlinux-vm rebuild\033[0m there"
-      echo
-    '';
+    ''
+    + (
+      if vm then
+        ''
+          echo -e " \033[1;36mvmware\033[0m"
+          echo -e " \033[33mCtrl+Cmd\033[0m       release keyboard and mouse to the Mac"
+          echo -e " \033[33mCtrl+Cmd+F\033[0m     Fusion fullscreen"
+          echo
+          echo -e " \033[1;36mthis machine\033[0m"
+          echo -e " \033[33m~/shared\033[0m       the Mac's ~/linux-shared folder"
+          echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mlinux-vm rebuild\033[0m there"
+          echo
+        ''
+      else
+        ''
+          echo -e " \033[1;36mgames\033[0m"
+          echo -e " \033[33msteam\033[0m          Steam (Proton runs Windows games; check protondb.com)"
+          echo -e " \033[33mgamescope\033[0m      launch option: gamescope -W 3840 -H 2160 -f -- %command%"
+          echo
+          echo -e " \033[1;36mthis machine\033[0m (${config.networking.hostName})"
+          echo -e " Mod is the Windows key on a PC keyboard"
+          echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
+          echo
+        ''
+    );
   };
   programs.fzf = {
     keybindings = true; # ctrl-r, ctrl-t
