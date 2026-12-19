@@ -141,6 +141,10 @@ BIOS), or a newer GPU (any RTX card).
   HDMI Forum blocks added so the driver allows 4K60 and 1440p60 over HDMI). NVIDIA's
   driver honours it. A 4K60 HDMI dummy plug was tried first: it works on the Mac, but
   the GTX 970's HDMI port never detected it, even after a cold start.
+- **Its mode:** 1440p at 1x (Niri `output "HDMI-A-1"` in `home/niri/config.kdl`), and
+  Sunshine streams it by name (`output_name = "HDMI-A-1"`), so a real monitor can be
+  plugged in alongside. Later: a second setup at 4K/1.5x for work (switching mode and
+  scale live misbehaved, see Matched; it likely needs a log-out or reboot to switch).
 - *(Original note)* With nothing plugged in, the GPU may not drive a display at all.
   Simplest fix: a 4K60-capable HDMI or DisplayPort dummy plug (about $10). Software
   alternatives (a virtual display in the kernel or the compositor) are possible but

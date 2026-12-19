@@ -322,6 +322,15 @@ animations {
     // slowdown 3.0
 }
 
+// nixbox's virtual monitor (no monitor attached; see hosts/nixbox.nix), which Sunshine
+// streams to the Mac. 1440p at 1x: a locked 60 fps on the GTX 970's encoder. For 4K at
+// 1.5x (same layout, sharper, ~55 fps): mode "3840x2160@59.997" and scale 1.5.
+// No effect on the VM, which has no HDMI-A-1.
+output "HDMI-A-1" {
+    mode "2560x1440@59.951"
+    scale 1
+}
+
 // Window rules let you adjust behavior for individual windows.
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Window-Rules

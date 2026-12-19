@@ -33,6 +33,8 @@ in
       # read the screen straight from the GPU. Left to choose, Sunshine tries the desktop
       # portal first, which Niri's portals can't serve for remote desktop, and it stalls.
       capture = "kms";
+      # stream the virtual monitor (hosts/nixbox.nix), even when a real one is plugged in
+      output_name = "HDMI-A-1";
       # the web UI is opened from the Mac as nixbox.local, not localhost
       csrf_allowed_origins = "https://nixbox.local:47990";
     };
