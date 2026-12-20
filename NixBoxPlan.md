@@ -85,13 +85,21 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    - Wake-on-LAN: switch it on (often "Power On By PCI-E"), with "ErP" off. Linux's side is
      ready (enp2s0, Wake-on: g). Then try `nixbox stop` and `nixbox start`.
    - Memory: turn on XMP. The G.Skill DDR4-3000 kit runs at 2133 without it.
+   - Fans: quieter curves (a "Silent" profile or a lower curve). At idle the processor sits
+     at ~31 °C and the graphics card's fans are off, so the case fans can slow right down.
+     Linux can't control them (NZXT's fan chip has no Linux driver), so the BIOS is the place.
    - Ethernet is connected (1 Gb/s, 192.168.0.125; Wi-Fi stays up as a backup). Re-check
      the stream on the cable: in the 4K test, on Wi-Fi, network delay was 4–11 ms with
      occasional stutters and audio crackle. The Mac on ethernet too would be better.
-2. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
+2. Sleep (so it isn't drawing ~50 W all day): `nixbox sleep` / `nixbox start`. First try
+   (2026-12-20) failed: the NVIDIA driver crashed preparing for sleep, in `nvidia_uvm` (the
+   CUDA part Sunshine's encoder uses), the suspend was cancelled, and the box then hung on
+   restart. Next: stop Sunshine and unload `nvidia_uvm` before suspending, start them after.
+   Then maybe sleep automatically after a while with no stream or ssh. Also: the boot
+   partition had filled up (48 versions × ~220 MB); now limited to the newest three.
+3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
    prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
    overview and tabs; key repeat; Cmd+Tab, Cmd+Space and Ctrl+arrows still going to the
    Mac; Ctrl+Cmd releasing; Ctrl+Cmd+F as Fusion's full screen.
-3. Steam: install a game, run it through Proton, play it over Moonlight.
-4. Power: always on, or started from the Mac when needed? Decide after living with it.
+4. Steam: install a game, run it through Proton, play it over Moonlight.

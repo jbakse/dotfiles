@@ -11,6 +11,10 @@
   ];
 
   networking.hostName = "nixbox";
+  # the boot partition (1 GB) holds only about four copies of the system: each is ~220 MB,
+  # mostly the NVIDIA driver in the initrd. Offer the newest three at boot (older versions
+  # stay on the main drive until garbage collection; they just aren't in the boot menu).
+  boot.loader.systemd-boot.configurationLimit = 3;
 
   # firmware for the Intel Wi-Fi 6 AX200 card and its Bluetooth
   hardware.enableRedistributableFirmware = true;
@@ -33,6 +37,9 @@
     open = false;
     modesetting.enable = true; # needed by Wayland compositors such as Niri
     nvidiaSettings = false;
+    # sleep (`nixbox sleep` on the Mac): save the card's memory before suspending and put
+    # it back after, so the screen and Sunshine come back instead of a black screen
+    powerManagement.enable = true;
   };
 
   #/ headless: a virtual monitor on the card's HDMI port, so the GPU drives a display

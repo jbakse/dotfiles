@@ -2,8 +2,9 @@
 # nixbox: manage the NixOS PC (nixbox) from the Mac.
 #
 #   nixbox start        wake the box (Wake-on-LAN), then clipboard on and mount ~/shared
+#   nixbox sleep        put the box to sleep (a few watts, silent); `start` wakes it
 #   nixbox stop         shut the box down cleanly (clipboard off, ~/shared unmounted)
-#   nixbox status       up / down
+#   nixbox status       up / down (off or asleep)
 #   nixbox rebuild      apply ~/dotfiles/nixos to the box (the box must be on)
 #   nixbox run CMD..    run a command on the box as root
 #   nixbox ssh          open a shell on the box as jbakse
@@ -17,7 +18,7 @@
 # (hosts/nixbox.nix). `rebuild` copies nixos/ to /root/nixos on the box and builds it
 # there (the Mac can't build x86 Linux), and copies the Mac's Claude skills to the box.
 # Commands reach it over ssh as nixbox.local, using the Mac's key.
-# Wake-on-LAN needs the box on ethernet, with wake-on-LAN on in its BIOS.
+# Wake-on-LAN (start) needs the box on ethernet; waking from off also needs it on in the BIOS.
 # Plan and status: ~/dotfiles/NixBoxPlan.md.
 
 HOST=${NIXBOX_HOST:-nixbox.local}
@@ -68,12 +69,19 @@ case "$1" in
     clip_on
     mount_shared
     ;;
+  sleep)
+    up || { echo "nixbox: already off or asleep"; exit 0; }
+    unmount_shared # a mount left open would hang Finder while the box sleeps
+    # suspend a moment later, so this ssh session ends cleanly first. The clipboard sync
+    # stays on: it waits and reconnects by itself after the box wakes.
+    box root systemd-run --on-active=2 --quiet systemctl suspend && echo "nixbox is going to sleep"
+    ;;
   stop)
     clip_off
     unmount_shared
     box root systemctl poweroff
     ;;
-  status) up && echo up || echo down ;;
+  status) up && echo up || echo "down (off or asleep)" ;;
   rebuild)
     up || { echo "nixbox: can't reach $HOST (is it on?)" >&2; exit 1; }
     rsync -a --delete --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}" "$SRC/" "root@$HOST:/root/nixos/" || exit 1
@@ -101,7 +109,7 @@ case "$1" in
   mount) mount_shared ;;
   smbpasswd) ssh $SSH_OPTS -t root@$HOST smbpasswd -a jbakse ;;
   *)
-    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac
