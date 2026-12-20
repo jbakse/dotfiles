@@ -101,13 +101,21 @@ in
         };
         # Ctrl+arrows: the Mac moves between Spaces with these. Here Left/Right move
         # between windows (Niri's Mod+arrows) and Up/Down between workspaces (Mod+Page_Up/
-        # Down); with Shift, the window or column goes along. Apps don't lose word jumps:
+        # Down); with Shift, the window goes along (control+shift below). Apps don't lose word jumps:
         # Opt+arrows reach them as Ctrl+arrows from the alt layer, which these don't affect.
         control = {
           left = "M-left";
           right = "M-right";
           up = "M-pageup";
           down = "M-pagedown";
+        };
+        # Ctrl+Shift+arrows move the window: Up/Down within its column, then on into the
+        # workspace above or below (Niri's Mod+Shift+Up/Down); Left/Right move the column.
+        "control+shift" = {
+          left = "M-S-left";
+          right = "M-S-right";
+          up = "M-S-up";
+          down = "M-S-down";
         };
         # Cmd+Shift+3/4/5: screenshots (whole screen / pick an area / the focused window)
         "shift+command" = {
