@@ -108,6 +108,8 @@
       <tr><td>Search history / find file</td><td><kbd class="ctrl">⌃R</kbd> <kbd class="ctrl">⌃T</kbd></td><td class="same">same (fzf)</td></tr>
       <tr><td>Line start / end, word left / right</td><td><kbd class="cmd">⌘←</kbd> <kbd class="cmd">⌘→</kbd> <kbd class="opt">⌥←</kbd> <kbd class="opt">⌥→</kbd></td><td class="same">same</td></tr>
       <tr><td>New terminal</td><td><kbd class="cmd">⌘T</kbd> (tab)</td><td><kbd class="niri">⌃⌥T</kbd> (window)</td></tr>
+      <tr><td>Close terminal</td><td><kbd class="cmd">⌘W</kbd> <kbd class="cmd">⌘Q</kbd></td><td><kbd class="cmd">⌘W</kbd> <kbd class="cmd">⌘Q</kbd> close that Alacritty window right away, without asking (even with vim open)</td></tr>
+      <tr><td>Delete word left</td><td><kbd class="opt">⌥⌫</kbd> (or <kbd class="ctrl">⌃W</kbd>)</td><td><kbd class="opt">⌥⌫</kbd> only: in Alacritty <kbd class="ctrl">⌃W</kbd> closes the window too</td></tr>
     </tbody>
   </table>
 
@@ -167,7 +169,7 @@
       </ul></div>
     <div class="card warn"><h3>Known rough edges</h3>
       <ul>
-        <li>Outside copy/paste/cut, <kbd class="cmd">⌘</kbd>+letter is <kbd class="ctrl">⌃</kbd>+letter in Linux, terminals included: there <kbd class="cmd">⌘Z</kbd> pauses the program and <kbd class="cmd">⌘W</kbd> deletes a word.</li>
+        <li>Outside copy/paste/cut, <kbd class="cmd">⌘</kbd>+letter is <kbd class="ctrl">⌃</kbd>+letter in Linux, terminals included: there <kbd class="cmd">⌘Z</kbd> pauses the program. (Alacritty catches <kbd class="cmd">⌘W</kbd> and <kbd class="cmd">⌘Q</kbd> to close itself, so a real <kbd class="ctrl">⌃W</kbd> or <kbd class="ctrl">⌃Q</kbd> closes it too.)</li>
         <li>Avoid <kbd class="niri">⌃⌥⇧</kbd>+Q/Z/X/S/M/V/D for Niri: Moonlight owns those.</li>
         <li>If F13 misbehaves: <kbd class="moon">⌃⌥⇧Z</kbd> releases the keyboard, and a click in the stream takes it back.</li>
       </ul></div>
