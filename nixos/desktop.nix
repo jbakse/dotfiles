@@ -29,6 +29,7 @@
     glycin-loaders # image loading for newer GNOME apps, which show blank images without it;
                    # see pathsToLink below
     wl-clipboard # wl-copy / wl-paste, used by the Mac clipboard sync
+    (callPackage ./pkgs/calculon.nix { }) # notepad calculator with units (Soulver's syntax)
     # theme pieces
     adw-gtk3
     papirus-icon-theme
