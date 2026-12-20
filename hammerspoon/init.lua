@@ -1,7 +1,7 @@
 -- Hammerspoon: F13 switches between the nixbox stream (Moonlight) and the Mac.
 --
---   F13 on the Mac     brings the stream forward (macOS switches to its Space) and gives
---                      Linux the keyboard (Moonlight's Ctrl+Opt+Shift+Z)
+--   F13 on the Mac     brings the stream forward (macOS switches to its Space); Moonlight
+--                      takes the keyboard back on its own if it had it before
 --   F13 in the stream  goes back to the Mac window you were last in (and its Space);
 --                      Moonlight lets go of the keyboard when it loses focus
 -- With Moonlight set to capture system shortcuts Always, every other key (Cmd+Tab,
@@ -28,33 +28,6 @@ local log = {
 local function moonlightInFront()
   local app = hs.application.frontmostApplication()
   return app ~= nil and app:name() == MOONLIGHT
-end
-
--- Moonlight's capture chord, pressed the way a keyboard does it: each modifier as its own
--- key event, and every event carrying the modifiers held at that moment. (Moonlight read
--- the plain Z flags alone as just "z".)
-local function sendCaptureChord()
-  local ev = hs.eventtap.event.newKeyEvent
-  local steps = {
-    { "ctrl", true, { ctrl = true } },
-    { "alt", true, { ctrl = true, alt = true } },
-    { "shift", true, { ctrl = true, alt = true, shift = true } },
-    { "z", true, { ctrl = true, alt = true, shift = true } },
-    { "z", false, { ctrl = true, alt = true, shift = true } },
-    { "shift", false, { ctrl = true, alt = true } },
-    { "alt", false, { ctrl = true } },
-    { "ctrl", false, {} },
-  }
-  for i, st in ipairs(steps) do
-    local e = ev({}, st[1], st[2])
-    e:setFlags(st[3])
-    hs.timer.doAfter(0.02 * i, function()
-      -- never let the Z land anywhere but Moonlight: in a terminal, Ctrl+Z suspends the
-      -- running program (modifier presses and releases are harmless, so those always go)
-      if st[1] == "z" and not moonlightInFront() then return end
-      e:post()
-    end)
-  end
 end
 
 -- The last Mac window you were in, so F13 in the stream can go back to it. Windows, not
@@ -95,15 +68,13 @@ local function goToMacWindow()
   end
 end
 
--- Ctrl+Opt+Shift+Z is a toggle, and Moonlight doesn't always let go when another window
--- takes focus: then the next F13 into the stream toggled capture off. So release it here
--- first (the chord takes about 0.16s), and only then switch.
+-- No capture keys either way: Moonlight stays captured while another window has focus
+-- and takes the keyboard back when it gets focus again. (Its Ctrl+Opt+Shift+Z is a
+-- toggle, so sending it got out of step.) After starting Moonlight, click in once.
 local function toMac()
-  sendCaptureChord()
-  hs.timer.doAfter(0.25, goToMacWindow)
+  goToMacWindow()
 end
 
-local capturePoll, spaceWait = nil, nil
 local function toStream()
   local front = hs.window.focusedWindow()
   if isMacWindow(front) then lastMacWindow = front end
@@ -114,39 +85,7 @@ local function toStream()
   end
   local win = app:mainWindow()
   if win then win:focus() else app:activate(true) end
-  -- Send the capture chord once Moonlight can take it. macOS calls Moonlight frontmost
-  -- right away, but it ignores the chord until the Space animation is over: so when its
-  -- window is on another Space, wait for macOS to say the Space changed, then a moment.
-  if capturePoll then capturePoll:stop() end
-  if spaceWait then spaceWait:stop() end
-  local started = hs.timer.secondsSinceEpoch()
-  local sent = false
-  local function capture(why)
-    if sent then return end
-    sent = true
-    if capturePoll then capturePoll:stop() end
-    if spaceWait then spaceWait:stop() end
-    if not moonlightInFront() then log.w("Moonlight isn't in front: no capture") return end
-    log.i(string.format("in the stream after %.2fs (%s): sending the capture chord",
-      hs.timer.secondsSinceEpoch() - started, why))
-    sendCaptureChord()
-  end
-  local winSpaces = win and hs.spaces.windowSpaces(win) or {}
-  local otherSpace = winSpaces[1] ~= nil and not hs.fnutils.contains(winSpaces, hs.spaces.focusedSpace())
-  if otherSpace then
-    spaceWait = hs.spaces.watcher.new(function()
-      hs.timer.doAfter(0.1, function() capture("Space changed") end)
-    end)
-    spaceWait:start()
-    capturePoll = hs.timer.doAfter(1.5, function() capture("timed out waiting for the Space") end)
-  else
-    capturePoll = hs.timer.doEvery(0.05, function()
-      if moonlightInFront() then capture("same Space")
-      elseif hs.timer.secondsSinceEpoch() - started > 3 then
-        capturePoll:stop(); log.w("Moonlight never came to the front")
-      end
-    end)
-  end
+  log.i("into the stream")
 end
 
 f13Tap = hs.eventtap.new({ types.keyDown, types.keyUp }, function(ev)
