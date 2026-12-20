@@ -53,7 +53,7 @@ clip_on() {
     while true; do
       if ip=$(guest_ip) && ssh $SSH_OPTS -o BatchMode=yes jbakse@$ip true 2>/dev/null; then
         echo "$(date '+%F %T') connected to $ip"
-        $BIN/linux-vm-clipboard $ip
+        $BIN/linux-clipboard $ip $HOME/.ssh/known_hosts_linux_vm
         echo "$(date '+%F %T') disconnected"
       fi
       sleep 5

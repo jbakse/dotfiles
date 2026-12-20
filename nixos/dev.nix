@@ -153,6 +153,7 @@ in
           echo
           echo -e " \033[1;36mthis machine\033[0m (${config.networking.hostName})"
           echo -e " on a PC keyboard the Windows key is Cmd"
+          echo -e " \033[33m~/shared\033[0m       shared with the Mac (smb://nixbox.local/shared; the clipboard is shared too)"
           echo -e " streamed to the Mac with Moonlight (Ctrl+Opt+Shift+Q leaves, +Z releases the keyboard)"
           echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
           echo

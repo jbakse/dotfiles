@@ -58,15 +58,62 @@
   # compressed swap in memory (32 GB of RAM, no swap partition)
   zramSwap.enable = true;
 
-  # answers to nixbox.local on the home network (ssh, and the shared folder later)
+  # answers to nixbox.local on the home network (ssh, the shared folder)
   services.avahi = {
     enable = true;
     nssmdns4 = true;
     publish = {
       enable = true;
       addresses = true;
+      userServices = true;
+    };
+    # announce the shared folder, so the box shows up in Finder's sidebar
+    extraServiceFiles.smb = ''
+      <?xml version="1.0" standalone='no'?>
+      <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+      <service-group>
+        <name replace-wildcards="yes">%h</name>
+        <service><type>_smb._tcp</type><port>445</port></service>
+      </service-group>
+    '';
+  };
+
+  #/ shared folder: ~/shared, which the Mac mounts as smb://nixbox.local/shared
+  # (`nixbox start` or `nixbox mount` there). Signed in as jbakse with a Samba password,
+  # set once on the box: sudo smbpasswd -a jbakse. Home network only.
+  systemd.tmpfiles.rules = [ "d /home/jbakse/shared 0755 jbakse users -" ];
+  services.samba = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      global = {
+        "server string" = "nixbox";
+        "hosts allow" = "192.168.0. 127.0.0.1 localhost";
+        "hosts deny" = "0.0.0.0/0";
+        "map to guest" = "never";
+        # Mac-friendly: Finder metadata and resource forks stored the way macOS expects
+        "vfs objects" = "catia fruit streams_xattr";
+        "fruit:metadata" = "stream";
+        "fruit:model" = "MacSamba";
+        "fruit:posix_rename" = "yes";
+        "fruit:veto_appledouble" = "no";
+        "fruit:wipe_intentionally_left_blank_rfork" = "yes";
+        "fruit:delete_empty_adfiles" = "yes";
+      };
+      shared = {
+        path = "/home/jbakse/shared";
+        "read only" = "no";
+        "valid users" = "jbakse";
+        "force user" = "jbakse";
+        "create mask" = "0644";
+        "directory mask" = "0755";
+      };
     };
   };
+
+  # Wake-on-LAN, for `nixbox start` on the Mac: needs the ethernet cable in (the box is
+  # on Wi-Fi now) and wake-on-LAN switched on in the BIOS
+  networking.interfaces.enp2s0.wakeOnLan.enable = true;
 
   # the NixOS release this machine was first installed with; leave it alone
   system.stateVersion = "26.05";

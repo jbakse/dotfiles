@@ -1,25 +1,26 @@
 #!/bin/zsh
-# linux-vm-clipboard: keep the Mac clipboard and the Linux VM clipboard in sync.
-# Text only. Normally started and stopped through `linux-vm clipboard on|off`
-# (and started automatically by `linux-vm start`).
+# linux-clipboard: keep the Mac clipboard and a Linux machine's clipboard in sync (the
+# VM or nixbox). Text only. Normally started and stopped through `linux-vm clipboard
+# on|off` or `nixbox clipboard on|off` (and started by their `start`).
 #
-#   linux-vm-clipboard IP     run in the foreground until the VM goes away
+#   linux-clipboard HOST KNOWN_HOSTS   run in the foreground until HOST goes away
+#                                      (KNOWN_HOSTS: that machine's ssh known_hosts file)
 #
 # How it works: one ssh session runs `wl-paste --watch` in Linux, which reports every
 # clipboard change there; this script puts that text on the Mac clipboard. In the other
 # direction it checks the Mac clipboard a few times a second and sends changes to Linux
 # with `wl-copy`. A hash of the last text synced stops the two directions echoing.
-# Note: everything copied on the Mac, including passwords, is sent to the VM.
+# Note: everything copied on the Mac, including passwords, is sent to the Linux machine.
 
-ip=$1
-[[ -n $ip ]] || { echo "usage: linux-vm-clipboard IP" >&2; exit 1; }
+host=$1 known=$2
+[[ -n $host && -n $known ]] || { echo "usage: linux-clipboard HOST KNOWN_HOSTS" >&2; exit 1; }
 
-SSH=(ssh -o UserKnownHostsFile=$HOME/.ssh/known_hosts_linux_vm -o StrictHostKeyChecking=accept-new
+SSH=(ssh -o UserKnownHostsFile=$known -o StrictHostKeyChecking=accept-new
      -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=2
-     -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-linux-vm-%C -o ControlPersist=120
-     jbakse@$ip)
+     -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-linux-clipboard-%C -o ControlPersist=120
+     jbakse@$host)
 GUEST_ENV='export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1;'
-state=${TMPDIR:-/tmp}/linux-vm-clipboard.last # hash of the last text synced, either way
+state=${TMPDIR:-/tmp}/linux-clipboard-${host//[^A-Za-z0-9.]/_}.last # hash of the last text synced, either way
 
 hash() { shasum | cut -d' ' -f1; }
 pbpaste | hash > $state # start from the Mac's current clipboard without sending it

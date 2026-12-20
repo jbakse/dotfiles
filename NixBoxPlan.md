@@ -277,11 +277,22 @@ and Ctrl outright (breaks terminal Ctrl+C and Niri's keys).
    copy/paste in Firefox, VS Code, Alacritty, Nautilus; line/word navigation and
    selection in each; Niri moves; Ctrl+C in a terminal still interrupts.
 3. The Mac helper (A.3), if gestures or the two-step release aren't good enough.
-4. The same scheme in the VM; Fusion's Cmd mappings off.
+4. The same scheme in the VM; Fusion's Cmd mappings off. Done 2026-12-20 (VM rebuilt
+   with keyd; Fusion's "Profile" mappings 0-6 and 9 off, old prefs backed up as
+   `preferences.before-keyd-2026-12-20`). **To test later, in the VM:** Cmd+C/V/X/A in
+   Alacritty and Firefox; Opt+arrows by word, Cmd+arrows to line ends; the Ctrl+Opt window
+   keys, Ctrl+Opt+Up overview, Ctrl+Opt+Down tabs; key repeat (375 ms, 11/s); whether
+   Cmd+Tab, Cmd+Space and Ctrl+arrows still go to the Mac; Ctrl+Cmd still releases, and
+   Ctrl+Cmd+F is Fusion's full screen. The Fusion change isn't in git (setup.zsh could do it).
 
 ## Phase 3: make it feel like the VM
 
-- **Clipboard.** Moonlight doesn't sync the clipboard. Reuse `bin/linux-vm-clipboard`
+Status 2026-12-20: clipboard, shared folder, start/stop, SwiftBar row and skills done.
+Left for you: set the Samba password once (`sudo smbpasswd -a jbakse` on the box); for
+Wake-on-LAN, plug in ethernet and switch wake-on-LAN on in the BIOS (often "Power On By
+PCI-E", with "ErP" off), then try `nixbox stop` and `nixbox start`.
+
+- **Clipboard.** Moonlight doesn't sync the clipboard. Reuse `bin/linux-vm-clipboard` (now `bin/linux-clipboard`)
   (it already syncs text over ssh using `wl-paste --watch` / `wl-copy`), changed to
   take any host, so it works for both the VM and the box.
 - **Shared folder.** The box shares a folder with Samba (`services.samba`, only on

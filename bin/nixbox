@@ -1,31 +1,112 @@
 #!/bin/zsh
 # nixbox: manage the NixOS PC (nixbox) from the Mac.
 #
+#   nixbox start        wake the box (Wake-on-LAN), then clipboard on and mount ~/shared
+#   nixbox stop         shut the box down cleanly (clipboard off, ~/shared unmounted)
 #   nixbox status       up / down
 #   nixbox rebuild      apply ~/dotfiles/nixos to the box (the box must be on)
 #   nixbox run CMD..    run a command on the box as root
 #   nixbox ssh          open a shell on the box as jbakse
 #   nixbox reboot       restart the box
-#   nixbox stop         shut the box down cleanly
+#   nixbox clipboard on|off|status   share the clipboard with the Mac (text only;
+#                       reconnects by itself, e.g. after the box restarts)
+#   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/shared)
 #
 # The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
 # (hosts/nixbox.nix). `rebuild` copies nixos/ to /root/nixos on the box and builds it
-# there (the Mac can't build x86 Linux). Commands reach it over ssh as nixbox.local,
-# using the Mac's key. Plan and status: ~/dotfiles/NixBoxPlan.md.
+# there (the Mac can't build x86 Linux), and copies the Mac's Claude skills to the box.
+# Commands reach it over ssh as nixbox.local, using the Mac's key.
+# Wake-on-LAN needs the box on ethernet, with wake-on-LAN on in its BIOS.
+# Plan and status: ~/dotfiles/NixBoxPlan.md.
 
 HOST=${NIXBOX_HOST:-nixbox.local}
-SRC=${0:A:h:h}/nixos
-SSH_OPTS=(-o UserKnownHostsFile=$HOME/.ssh/known_hosts_nixbox -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8)
+MAC_ADDR=a8:a1:59:47:0c:b3 # the box's ethernet port (enp2s0)
+BIN=${0:A:h}
+SRC=$BIN:h/nixos
+KNOWN=$HOME/.ssh/known_hosts_nixbox
+SSH_OPTS=(-o UserKnownHostsFile=$KNOWN -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8)
 
 up() { ssh $SSH_OPTS -o BatchMode=yes -o ConnectTimeout=3 root@$HOST true 2>/dev/null; }
 box() { ssh $SSH_OPTS "$1@$HOST" "${@:2}"; }
 
+# the magic packet: 6 x FF, then the MAC address 16 times, broadcast on UDP port 9
+wake() {
+  /usr/bin/python3 - "$MAC_ADDR" <<'EOF'
+import socket, sys
+mac = bytes.fromhex(sys.argv[1].replace(":", ""))
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+for _ in range(3):
+    s.sendto(b"\xff" * 6 + mac * 16, ("255.255.255.255", 9))
+EOF
+}
+
+CLIP_PID=${TMPDIR:-/tmp}/nixbox-clipboard.pid
+CLIP_LOG=${TMPDIR:-/tmp}/nixbox-clipboard.log
+clip_running() { [[ -f $CLIP_PID ]] && kill -0 $(<$CLIP_PID) 2>/dev/null; }
+
+# run the clipboard sync in the background until `clipboard off`: wait for the box to
+# answer, sync, and when the connection drops (Mac sleep, box restart) wait and reconnect
+clip_on() {
+  clip_running && return
+  (
+    while true; do
+      if ssh $SSH_OPTS -o BatchMode=yes jbakse@$HOST true 2>/dev/null; then
+        echo "$(date '+%F %T') connected to $HOST"
+        $BIN/linux-clipboard $HOST $KNOWN
+        echo "$(date '+%F %T') disconnected"
+      fi
+      sleep 5
+    done
+  ) >>$CLIP_LOG 2>&1 &!
+  echo $! > $CLIP_PID
+}
+
+clip_off() {
+  clip_running || { rm -f $CLIP_PID; return; }
+  local pid=$(<$CLIP_PID) kids
+  kids=($(pgrep -P $pid))
+  kill $pid; (( $#kids )) && kill $kids 2>/dev/null
+  rm -f $CLIP_PID
+}
+
+# Finder mounts it in /Volumes/shared; the first time it asks for the Samba password
+# (set on the box with `sudo smbpasswd -a jbakse`) and can keep it in the keychain
+mount_shared() { open "smb://jbakse@$HOST/shared"; }
+unmount_shared() {
+  local v
+  v=$(mount | sed -n "s|^//jbakse@${HOST%%.*}[^ ]*/shared on \(.*\) (smbfs.*|\1|p" | head -1)
+  [[ -n $v ]] && diskutil unmount "$v" >/dev/null 2>&1
+}
+
 case "$1" in
+  start)
+    if ! up; then
+      echo "waking $HOST..."
+      wake
+      for i in {1..60}; do up && break; sleep 3; done
+      up || { echo "nixbox: no answer after 3 minutes (on ethernet? wake-on-LAN on in the BIOS?)" >&2; exit 1; }
+    fi
+    echo "nixbox is up"
+    clip_on
+    mount_shared
+    ;;
+  stop)
+    clip_off
+    unmount_shared
+    box root systemctl poweroff
+    ;;
   status) up && echo up || echo down ;;
   rebuild)
     up || { echo "nixbox: can't reach $HOST (is it on?)" >&2; exit 1; }
     rsync -a --delete --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}" "$SRC/" "root@$HOST:/root/nixos/" || exit 1
-    box root nixos-rebuild switch --flake /root/nixos#nixbox
+    box root nixos-rebuild switch --flake /root/nixos#nixbox || exit 1
+    # Claude skills: a copy of the Mac's (the VM sees them live through a Fusion share)
+    if [[ -d ~/.claude/skills ]]; then
+      box jbakse mkdir -p .claude/skills
+      rsync -aL --delete --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}" ~/.claude/skills/ "jbakse@$HOST:.claude/skills/" &&
+        echo "Claude skills copied to the box"
+    fi
     ;;
   run)
     shift
@@ -33,9 +114,16 @@ case "$1" in
     ;;
   ssh) box jbakse ;;
   reboot) box root systemctl reboot ;;
-  stop) box root systemctl poweroff ;;
+  clipboard)
+    case "$2" in
+      on) clip_on; echo "clipboard sharing on" ;;
+      off) clip_off; echo "clipboard sharing off" ;;
+      *) clip_running && echo on || echo off ;;
+    esac
+    ;;
+  mount) mount_shared ;;
   *)
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac
