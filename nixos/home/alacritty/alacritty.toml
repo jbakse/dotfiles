@@ -1,8 +1,8 @@
-# Alacritty terminal. Colours, font and opacity come from Stylix (theme.nix); Home Manager
-# writes the final config from this file plus those.
+# Alacritty terminal. Colours are Catppuccin Mocha, matching Niri, Fuzzel and Mako.
 
 [window]
 padding = { x = 14, y = 12 }
+opacity = 0.97
 
 # Keys follow the shared Mac-like scheme (keyd, nixos/common.nix): Cmd+C/V arrive as
 # Ctrl+Insert/Shift+Insert, so they copy/paste the clipboard here, and Ctrl+C/Ctrl+V keep
@@ -22,3 +22,39 @@ bindings = [
   # Shift+Return: new line in Claude Code (sends Esc+Return, what /terminal-setup sets up elsewhere)
   { key = "Return", mods = "Shift", chars = "\u001b\r" },
 ]
+
+[font]
+normal = { family = "MonaspiceNe Nerd Font" }
+size = 12.0
+
+[colors.primary]
+background = "#1e1e2e"
+foreground = "#cdd6f4"
+
+[colors.cursor]
+text = "#1e1e2e"
+cursor = "#f5e0dc"
+
+[colors.selection]
+text = "#1e1e2e"
+background = "#f5e0dc"
+
+[colors.normal]
+black = "#45475a"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+blue = "#89b4fa"
+magenta = "#f5c2e7"
+cyan = "#94e2d5"
+white = "#bac2de"
+
+[colors.bright]
+black = "#585b70"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+blue = "#89b4fa"
+magenta = "#f5c2e7"
+cyan = "#94e2d5"
+white = "#a6adc8"

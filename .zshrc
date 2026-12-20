@@ -76,7 +76,7 @@ echo -e " \033[33mshrink-grab\033[0m         re-encode .mov screen recordings to
 echo -e " \033[33mscreenshot-watch\033[0m on|off|status|log [-f] — auto-compress ~/Screenshots videos"
 echo -e " \033[33mscreenshot-sweep\033[0m [--all] [--dry-run] — compress ~/Screenshots videos now"
 echo -e " \033[33mlinux-vm\033[0m start|stop|status|rebuild|run|ssh|clipboard on/off — NixOS VM in VMware Fusion (config in ~/dotfiles/nixos)"
-echo -e " \033[33mnixbox\033[0m start|stop|status|rebuild|run|ssh|reboot|clipboard on/off|mount|smbpasswd|theme — the NixOS PC (config in ~/dotfiles/nixos, plan in NixBoxPlan.md)"
+echo -e " \033[33mnixbox\033[0m start|stop|status|rebuild|run|ssh|reboot|clipboard on/off|mount|smbpasswd — the NixOS PC (config in ~/dotfiles/nixos, plan in NixBoxPlan.md)"
 echo
 echo -e " \033[1;36mtools\033[0m"
 echo -e " \033[33mtldr\033[0m           simplified man pages"
