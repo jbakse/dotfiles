@@ -73,6 +73,11 @@ local computer too, so what the stream itself adds is about the measured 25 ms (
     over two Wi-Fi hops can jitter, which likely explains the occasional stutters and possibly the
     audio crackle. Ethernet on nixbox (also needed for Wake-on-LAN) is the next thing to try. A higher
     bitrate isn't worth testing until then.</li>
+  <li>After the move, nixbox on ethernet (the Mac still on Wi-Fi), HEVC 4K60: 60 fps, host processing 14.5 / 16.1 /
+    15.0 ms, but network 17 ms with 19 ms variance and 0.82% of frames dropped for jitter: no better than on
+    Wi-Fi. A ping test right after was steady (2–5 ms, average 3 ms), so the overlay's average includes spikes
+    during the session. The Mac's Wi-Fi is now the only wireless hop (strong signal, 5 GHz); the Mac on
+    ethernet is the next thing to try.</li>
 </ul>
 
 <h2>Result</h2>
