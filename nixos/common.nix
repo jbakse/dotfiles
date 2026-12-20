@@ -62,15 +62,24 @@ in
   services.keyd = {
     enable = true;
     keyboards.default = {
-      ids = [ "*" ];
+      # "*" is every keyboard. Mice must be listed (experimental in keyd) so a held Ctrl+Opt
+      # applies to clicks too: Sunshine's virtual mice (the Moonlight stream) and the
+      # Logitech mouse. If a pointer misbehaves, drop its line.
+      ids = [
+        "*"
+        "m:1209:0003"
+        "m:046d:c01b"
+      ];
       settings = {
-        # Cmd switches to the "mac" layer, which acts as Ctrl except for the keys listed.
+        # Cmd switches to the "command" layer, which acts as Ctrl except for the keys listed.
         # (Redefining keyd's built-in meta layer as meta:C leaves plain Cmd+letter as Super.)
+        # (Nix writes these sections alphabetically, and keyd needs a layer defined before any
+        # combined layer that uses it: hence "command", "shift+command", "control+command".)
         main = {
-          leftmeta = "layer(mac)";
-          rightmeta = "layer(mac)";
+          leftmeta = "layer(command)";
+          rightmeta = "layer(command)";
         };
-        "mac:C" = {
+        "command:C" = {
           c = "C-insert";
           v = "S-insert";
           x = "S-delete";
@@ -84,9 +93,30 @@ in
           # so the switcher layer holds Alt for as long as Cmd is: tap Tab to step, let go of
           # Cmd to pick, as on the Mac.
           tab = "swapm(switcher, A-tab)";
+          grave = "swapm(switcher, A-grave)"; # Cmd+`: the same, but only this app's windows
         };
         "switcher:A" = {
           tab = "A-tab";
+          grave = "A-grave";
+        };
+        # Ctrl+arrows: the Mac moves between Spaces with these, so here they move between
+        # windows (Niri's Mod+arrows; with Shift, the window moves). Ctrl+Up is the
+        # overview, like Mission Control. Apps don't lose word jumps: Opt+arrows reach them
+        # as Ctrl+arrows from the alt layer, which these don't affect.
+        control = {
+          left = "M-left";
+          right = "M-right";
+          up = "M-o";
+        };
+        # Cmd+Shift+3/4/5: screenshots (whole screen / pick an area / the focused window)
+        "shift+command" = {
+          "3" = "C-sysrq";
+          "4" = "sysrq";
+          "5" = "S-sysrq"; # Niri binds Shift+Print for this (keyd mangles Alt+Print here)
+        };
+        # Ctrl+Cmd+F: full screen
+        "control+command" = {
+          f = "M-S-f";
         };
         alt = {
           left = "C-left";
@@ -101,6 +131,17 @@ in
             name = k;
             value = "M-${k}";
           }) niriKeys
+          # Ctrl+Opt+drag: Niri's Mod+drag (left button moves a window, right resizes)
+          ++ [
+            {
+              name = "leftmouse";
+              value = "M-leftmouse";
+            }
+            {
+              name = "rightmouse";
+              value = "M-rightmouse";
+            }
+          ]
         );
       };
     };

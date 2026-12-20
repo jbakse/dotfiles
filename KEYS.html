@@ -64,7 +64,7 @@
       (Cmd+arrows), as on the Mac.</p></div>
     <div class="role ctrl"><h3><kbd class="ctrl">⌃ Ctrl</kbd> terminal</h3>
       <p>Ctrl+C stops a program, Ctrl+R searches history: what Ctrl does in the Mac's Terminal.
-      On the Mac, Ctrl+arrows switch Spaces.</p></div>
+      Ctrl+←/→ move sideways: between Spaces on the Mac, between windows on Linux. Ctrl+↑ shows everything.</p></div>
     <div class="role opt"><h3><kbd class="opt">⌥ Opt</kbd> words</h3>
       <p>Opt+arrows move by word, Opt+Backspace deletes a word, on both systems.</p></div>
     <div class="role niri"><h3><kbd class="niri">⌃⌥ Ctrl+Opt</kbd> windows</h3>
@@ -116,13 +116,16 @@
     <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM (Niri)</th></tr></thead>
     <tbody>
       <tr><td>Launcher</td><td><kbd class="cmd">⌘Space</kbd></td><td class="same">same</td></tr>
-      <tr><td>Switch windows (recent)</td><td><kbd class="cmd">⌘Tab</kbd></td><td class="same">same</td></tr>
+      <tr><td>Switch windows (recent)</td><td><kbd class="cmd">⌘Tab</kbd> (hold ⌘, tap Tab)</td><td class="same">same</td></tr>
+      <tr><td>Next window of the same app</td><td><kbd class="cmd">⌘`</kbd></td><td class="same">same</td></tr>
       <tr><td>Close window</td><td><kbd class="cmd">⌘W</kbd></td><td><kbd class="cmd">⌘W</kbd> in the app, or <kbd class="niri">⌃⌥Q</kbd> (any window)</td></tr>
-      <tr><td>Focus next window / column</td><td><kbd class="cmd">⌘`</kbd> (same app)</td><td><kbd class="niri">⌃⌥←</kbd> <kbd class="niri">⌃⌥→</kbd> <kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd></td></tr>
-      <tr><td>Move window / column</td><td>(drag)</td><td><kbd class="niri">⌃⌥⇧</kbd><span class="plus">+</span>arrows</td></tr>
-      <tr><td>Overview of everything</td><td><kbd class="ctrl">⌃↑</kbd> Mission Control</td><td><kbd class="niri">⌃⌥O</kbd></td></tr>
+      <tr><td>Move sideways</td><td><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> between Spaces</td><td><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> between windows (or <kbd class="niri">⌃⌥←</kbd> <kbd class="niri">⌃⌥→</kbd>; <kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd> within a column)</td></tr>
+      <tr><td>Move the window itself</td><td>(drag the title bar)</td><td><kbd class="ctrl">⌃⇧←</kbd> <kbd class="ctrl">⌃⇧→</kbd>, <kbd class="niri">⌃⌥⇧</kbd><span class="plus">+</span>arrows, drag the title bar, or <kbd class="niri">⌃⌥</kbd>+drag anywhere</td></tr>
+      <tr><td>Resize with the mouse</td><td>drag an edge</td><td>drag an edge, or <kbd class="niri">⌃⌥</kbd>+right-drag</td></tr>
+      <tr><td>Overview of everything</td><td><kbd class="ctrl">⌃↑</kbd> Mission Control</td><td><kbd class="ctrl">⌃↑</kbd> Niri overview (or <kbd class="niri">⌃⌥O</kbd>)</td></tr>
       <tr><td>Width ⅓ / ½ / ⅔, maximize</td><td>(drag)</td><td><kbd class="niri">⌃⌥R</kbd> cycle, <kbd class="niri">⌃⌥F</kbd> maximize</td></tr>
-      <tr><td>Full screen</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd></td><td><kbd class="niri">⌃⌥⇧F</kbd> (<kbd class="niri">⌃⌥G</kbd> keeps the window's own size)</td></tr>
+      <tr><td>Full screen</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd></td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd> or <kbd class="niri">⌃⌥⇧F</kbd> (<kbd class="niri">⌃⌥G</kbd> keeps the window's own size)</td></tr>
+      <tr><td>Screenshot: screen / area / window</td><td><kbd class="cmd">⇧⌘3</kbd> <kbd class="cmd">⇧⌘4</kbd> <kbd class="cmd">⇧⌘5</kbd> (options)</td><td><kbd class="cmd">⇧⌘3</kbd> <kbd class="cmd">⇧⌘4</kbd> <kbd class="cmd">⇧⌘5</kbd> (focused window); saved to ~/Pictures/Screenshots</td></tr>
       <tr><td>Float / center</td><td>n/a</td><td><kbd class="niri">⌃⌥V</kbd> float, <kbd class="niri">⌃⌥C</kbd> center</td></tr>
       <tr><td>Lock / session menu</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘Q</kbd></td><td><kbd class="niri">⌃⌥⇧⌫</kbd> lock, <kbd class="niri">⌃⌥⇧Esc</kbd> menu</td></tr>
       <tr><td>All shortcuts</td><td>n/a</td><td><kbd class="niri">⌃⌥⇧/</kbd> (Niri lists them as Super+…)</td></tr>
@@ -133,12 +136,13 @@
   <table>
     <thead><tr><th>Action</th><th>Mac</th><th>nixbox and VM (Niri)</th></tr></thead>
     <tbody>
-      <tr><td>Next / previous</td><td><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> (Spaces, side by side)</td><td><kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd> (workspaces, stacked; past the top or bottom window)</td></tr>
+      <tr><td>Next / previous</td><td><kbd class="ctrl">⌃←</kbd> <kbd class="ctrl">⌃→</kbd> (Spaces, side by side)</td><td><kbd class="niri">⌃⌥↑</kbd> <kbd class="niri">⌃⌥↓</kbd> (workspaces are stacked vertically; this moves past the top or bottom window)</td></tr>
       <tr><td>Go to number</td><td><kbd class="ctrl">⌃1</kbd>…<kbd class="ctrl">⌃9</kbd> (if enabled)</td><td><kbd class="niri">⌃⌥1</kbd>…<kbd class="niri">⌃⌥9</kbd></td></tr>
       <tr><td>Send window there</td><td>(drag in Mission Control)</td><td><kbd class="niri">⌃⌥⇧1</kbd>…<kbd class="niri">⌃⌥⇧9</kbd>, <kbd class="niri">⌃⌥⇧↑</kbd> <kbd class="niri">⌃⌥⇧↓</kbd></td></tr>
     </tbody>
   </table>
-  <p class="note">Inside the nixbox stream, Ctrl+arrows go to Linux too. F13 is the way back to the Mac.</p>
+  <p class="note">Inside the nixbox stream, Ctrl+arrows go to Linux (moving between windows there). F13 is the way back to the Mac.
+    Opt+arrows still jump by word in Linux apps: keyd sends them on as Ctrl+arrows, which is what Linux apps expect.</p>
 
   <h2>Between the Mac and nixbox</h2>
   <div class="flow">
