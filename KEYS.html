@@ -151,8 +151,9 @@
     <div class="card"><h3>F13 switches between the Mac and nixbox</h3>
       <ol>
         <li>Moonlight: Display mode <b>Windowed</b>, capture system keyboard shortcuts <b>Always</b>, connect to <b>Desktop</b>, then the green button: full screen in its own Space.</li>
-        <li><kbd class="moon">F13</kbd> on the Mac: jump to the stream and give Linux the keyboard <span class="tag">Hammerspoon</span></li>
-        <li><kbd class="moon">F13</kbd> in the stream: back to the Mac app you were using <span class="tag">Hammerspoon</span></li>
+        <li><kbd class="moon">F13</kbd> on the Mac: jump to the stream; Linux gets the keyboard again <span class="tag">Hammerspoon</span></li>
+        <li><kbd class="moon">F13</kbd> in the stream: back to the Mac window you were in <span class="tag">Hammerspoon</span></li>
+        <li>After starting Moonlight, click in the stream once; after that it keeps the keyboard across F13 switches.</li>
         <li>In the stream every other key goes to Linux, so <kbd class="cmd">⌘Tab</kbd> and <kbd class="cmd">⌘Space</kbd> work there.</li>
       </ol></div>
     <div class="card"><h3>Moonlight's own keys <span class="tag">always work</span></h3>
@@ -171,7 +172,7 @@
       <ul>
         <li>Outside copy/paste/cut, <kbd class="cmd">⌘</kbd>+letter is <kbd class="ctrl">⌃</kbd>+letter in Linux, terminals included: there <kbd class="cmd">⌘Z</kbd> pauses the program. (Alacritty catches <kbd class="cmd">⌘W</kbd> and <kbd class="cmd">⌘Q</kbd> to close itself, so a real <kbd class="ctrl">⌃W</kbd> or <kbd class="ctrl">⌃Q</kbd> closes it too.)</li>
         <li>Avoid <kbd class="niri">⌃⌥⇧</kbd>+Q/Z/X/S/M/V/D for Niri: Moonlight owns those.</li>
-        <li>If F13 misbehaves: <kbd class="moon">⌃⌥⇧Z</kbd> releases the keyboard, and a click in the stream takes it back.</li>
+        <li>If the stream comes back without the keyboard, click in it. (<kbd class="moon">⌃⌥⇧Z</kbd> releases the keyboard; F13 doesn't need it.)</li>
       </ul></div>
   </div>
 
