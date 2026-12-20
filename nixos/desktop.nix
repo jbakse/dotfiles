@@ -3,7 +3,18 @@
 # The app config files live in ./home and are linked into the home folder below, so
 # edit them in the repo (on the Mac) and run `linux-vm rebuild`; edits made directly
 # in ~/.config inside Linux are replaced on the next rebuild.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
+let
+  # Niri's config with its colours taken from the theme (theme.nix): the Catppuccin
+  # values written in config.kdl are swapped for the current scheme's
+  c = config.lib.stylix.colors.withHashtag;
+  niriConfig = pkgs.writeText "config.kdl" (
+    builtins.replaceStrings
+      [ "#89b4fa" "#cba6f7" "#45475a" "#11111b" ]
+      [ c.base0D c.base0E c.base03 c.base00 ]
+      (builtins.readFile ./home/niri/config.kdl)
+  );
+in
 {
   imports = [ ./theme.nix ];
 
@@ -62,15 +73,12 @@
   };
   security.rtkit.enable = true; # lets audio threads get real-time priority (avoids crackle)
 
-  #/ wallpaper, at a fixed path that Noctalia's settings point at
-  environment.etc."wallpaper.png".source = pkgs.nixos-artwork.wallpapers.catppuccin-mocha.gnomeFilePath;
-
   #/ app config files, linked from ./home into the home folder
   systemd.tmpfiles.rules = [
     "d /home/jbakse/.config 0755 jbakse users -"
     "d /home/jbakse/.config/niri 0755 jbakse users -"
     "d /home/jbakse/.config/noctalia 0755 jbakse users -"
-    "L+ /home/jbakse/.config/niri/config.kdl - - - - ${./home/niri/config.kdl}"
+    "L+ /home/jbakse/.config/niri/config.kdl - - - - ${niriConfig}"
     "L+ /home/jbakse/.nethackrc - - - - ${./home/nethack/nethackrc}"
     # Noctalia rewrites its own settings (from its settings window), so this is only a
     # starting point, copied once if the file does not exist yet

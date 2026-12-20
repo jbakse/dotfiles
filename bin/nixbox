@@ -12,6 +12,8 @@
 #                       reconnects by itself, e.g. after the box restarts)
 #   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/nixbox_shared)
 #   nixbox smbpasswd    set the password Finder uses for ~/shared (in a real terminal)
+#   nixbox theme [NAME] switch the desktop theme (default, acid; see nixos/theme.nix);
+#                       with no name, show the current one. A rebuild goes back to default.
 #
 # The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
 # (hosts/nixbox.nix). `rebuild` copies nixos/ to /root/nixos on the box and builds it
@@ -123,9 +125,25 @@ case "$1" in
     esac
     ;;
   mount) mount_shared ;;
+  theme)
+    if [[ -z $2 ]]; then
+      echo "current: $(box root cat /etc/theme-name)"
+      echo "available: default $(box root ls /nix/var/nix/profiles/system/specialisation | tr '\n' ' ')"
+      exit
+    fi
+    if [[ $2 == default ]]; then sys=/nix/var/nix/profiles/system
+    else sys=/nix/var/nix/profiles/system/specialisation/$2; fi
+    box root "test -d $sys" || { echo "nixbox: no theme called $2" >&2; exit 1; }
+    box root "$sys/bin/switch-to-configuration switch" 2>&1 | grep -v -E '^(activating|setting up|reloading|restarting|starting|stopping|the following)' 
+    # Noctalia reads its colours at start: restart it (the pattern can't match this shell)
+    box jbakse 'export XDG_RUNTIME_DIR=/run/user/1000 NIRI_SOCKET=$(ls /run/user/1000/niri.wayland-1.*.sock | head -1)
+      pkill -f "noctalia-shell-[0-9.]*/share/noctalia-shell"; sleep 1
+      niri msg action spawn -- noctalia-shell'
+    echo "theme: $(box root cat /etc/theme-name) (reopen apps to see it everywhere)"
+    ;;
   smbpasswd) ssh $SSH_OPTS -t root@$HOST smbpasswd -a jbakse ;;
   *)
-    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

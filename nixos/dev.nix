@@ -157,6 +157,7 @@ in
           echo -e " \033[33m~/shared\033[0m       shared with the Mac as nixbox_shared (smb://nixbox.local/nixbox_shared; the clipboard is shared too)"
           echo -e " streamed to the Mac with Moonlight (Ctrl+Opt+Shift+Q leaves, +Z releases the keyboard)"
           echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
+          echo -e " themes: \033[33mnixbox theme acid\033[0m / \033[33mnixbox theme default\033[0m on the Mac (nixos/theme.nix)"
           echo
         ''
     );
