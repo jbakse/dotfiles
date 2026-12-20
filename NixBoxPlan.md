@@ -77,10 +77,16 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
 
 ## Open items
 
-1. Ethernet and Wake-on-LAN: plug in ethernet, switch WoL on in the BIOS (often "Power On
-   By PCI-E", with "ErP" off), then try `nixbox stop` and `nixbox start`. Then re-check
-   the stream on ethernet (both machines were on Wi-Fi in the 4K test: occasional
-   stutters and audio crackle, network delay 4–11 ms). The Mac on ethernet too is better.
+1. BIOS visit (with a monitor and keyboard on the PC; tap Delete at start-up):
+   - After the move (2026-12-20) it stopped at a BIOS message ("... press F1 to continue")
+     and only booted after F1. If it comes back, note the exact message and fix the cause,
+     or turn off the BIOS's wait-for-F1-on-error option. Until then it can't start unattended.
+     (BIOS settings weren't reset: the Intel graphics are still off.)
+   - Wake-on-LAN: switch it on (often "Power On By PCI-E"), with "ErP" off. Linux's side is
+     ready (enp2s0, Wake-on: g). Then try `nixbox stop` and `nixbox start`.
+   - Ethernet is connected (1 Gb/s, 192.168.0.125; Wi-Fi stays up as a backup). Re-check
+     the stream on the cable: in the 4K test, on Wi-Fi, network delay was 4–11 ms with
+     occasional stutters and audio crackle. The Mac on ethernet too would be better.
 2. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
    prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
