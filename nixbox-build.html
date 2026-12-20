@@ -13,6 +13,7 @@
   th { color: #a6adc8; font-weight: 600; }
   td.price { white-space: nowrap; color: #a6e3a1; font-weight: 600; }
   td.unknown { color: #6c7086; }
+  .guess { font-size: .75em; font-weight: 600; color: #1e1e2e; background: #f9e2af; border-radius: 4px; padding: 0 .35em; vertical-align: middle; }
   tr.total td { border-top: 2px solid #45475a; font-weight: 600; }
   .note { color: #a6adc8; font-size: .92em; }
   .flag { color: #f9e2af; }
@@ -24,54 +25,55 @@
 <body>
 <h1>nixbox: the build, and what it's worth used</h1>
 <p class="sub">Parts read from the machine itself on 2026-12-20 (firmware tables, PCI and USB ids, drive SMART data).
-Prices found on 2026-12-20, US. Used: mostly eBay asking prices and price trackers (sold prices usually run a
+Prices checked on 2026-12-20 against December 2026 data where it exists, US. Used: mostly eBay asking prices and price trackers (sold prices usually run a
 little lower). New: retailer listings and trackers; several of these parts are discontinued or often out of stock,
 so new prices are patchy. Rough guides, not appraisals.</p>
 
 <h2>Parts</h2>
+<p class="note">Figures marked <span class="guess">guess</span> are estimates: the part's model is unknown, or there was no direct listing.</p>
 <table>
   <tr><th>Part</th><th>What it is</th><th>Condition / notes</th><th>Used price</th><th>New price</th></tr>
   <tr>
     <td>Graphics card</td>
     <td><b>NVIDIA GeForce GTX 970</b>, 4 GB, made by ASUS (2014 design)</td>
     <td>Works; legacy NVIDIA driver only. Streams 4K60 after tuning. The weakest part for games.</td>
-    <td class="price">$40–55<br><span class="note">sold ≈ $50</span></td>
-    <td class="unknown">No longer sold new</td>
+    <td class="price">$40–55<br><span class="note">Dec 2026 median ≈ $48–50, flat</span></td>
+    <td class="price">Not sold new<br><span class="note">its slot today: a used RTX 3060 ≈ $340–370, near its 2026 high</span></td>
   </tr>
   <tr>
     <td>Processor</td>
     <td><b>Intel Core i5-10600K</b>, 6 cores / 12 threads, 4.1 GHz (up to 4.8), LGA1200, 2020</td>
     <td>Unlocked (overclockable). Its built-in UHD 630 graphics are switched off in the BIOS.</td>
-    <td class="price">$90–150<br><span class="note">typical ≈ $100</span></td>
+    <td class="price">$90–130<br><span class="note">typical ≈ $100</span></td>
     <td class="price">$145–200<br><span class="note">Newegg tray $145, boxed $158; Amazon $199</span></td>
   </tr>
   <tr>
     <td>Motherboard</td>
     <td><b>NZXT N7 Z490</b>, ATX, Z490 chipset; built in: Realtek 2.5 Gb ethernet, Intel Wi-Fi 6 AX200 with Bluetooth</td>
     <td>BIOS P1.40 (2021-01-19). Colour not recorded (sold in black and white).</td>
-    <td class="price">$50–140<br><span class="note">open box $100–150</span></td>
-    <td class="unknown">No longer sold new</td>
+    <td class="price">$60–120<br><span class="note">open box $100–150</span></td>
+    <td class="price">N7 not sold new<br><span class="note">other new Z490 boards: $110–220</span></td>
   </tr>
   <tr>
     <td>Memory</td>
     <td><b>32 GB DDR4</b>: 2 × 16 GB G.Skill Trident Z RGB DDR4-3000 CL16 (<code>F4-3000C16D-32GTZR</code>)</td>
-    <td class="flag">Rated 3000 MT/s but running at 2133: the BIOS's XMP profile is off. Two slots free.</td>
-    <td class="price">$140–180<br><span class="note">this exact kit ≈ $160</span></td>
-    <td class="price">$150–300<br><span class="note">estimate: mostly sold out; DDR4 prices up</span></td>
+    <td><span class="flag">Rated 3000 MT/s but running at 2133: the BIOS's XMP profile is off.</span> Two slots free.</td>
+    <td class="price">$140–190<br><span class="note">this kit ≈ $160 listed</span></td>
+    <td class="price">$190–280<br><span class="note">this kit mostly sold out; 32 GB DDR4 kits: cheapest ≈ $180–190, typical ≈ $275–280 (Dec 2026, easing slightly)</span></td>
   </tr>
   <tr>
     <td>Main drive</td>
     <td><b>Samsung 970 EVO Plus 1 TB</b>, NVMe M.2, PCIe 3.0</td>
     <td>NixOS lives here. 1,716 hours powered on, 1 TB written, 0% of rated wear used.</td>
-    <td class="price">$110–140<br><span class="note">typical ≈ $125</span></td>
-    <td class="price">$100–200<br><span class="note">Amazon out of stock; Walmart $199.99</span></td>
+    <td class="price">$120–160<br><span class="note">a used one listed at $156 on Dec 9</span></td>
+    <td class="price">$150–200<br><span class="note">Amazon out of stock; Walmart $199.99 (Dec 11)</span></td>
   </tr>
   <tr>
     <td>Second drive</td>
     <td><b>Mushkin Helix-L 1 TB</b> (<code>MKNSSDHL1TB-D8</code>), NVMe M.2, PCIe 3.0, budget DRAM-less</td>
     <td>Wiped, still installed (planned for a Mac enclosure). 2,863 hours, 4.3 TB written, 0% wear used.</td>
-    <td class="price">$35–60<br><span class="note">estimate; new ≈ $94 in 2025</span></td>
-    <td class="price">$95–110<br><span class="note">often out of stock</span></td>
+    <td class="price">$60–90 <span class="guess">guess</span><br><span class="note">new 1 TB drives now start ≈ $135–150</span></td>
+    <td class="price">$135–150 <span class="guess">guess</span><br><span class="note">itself hard to find; that's what a new budget 1 TB costs now</span></td>
   </tr>
   <tr>
     <td>CPU cooler</td>
@@ -83,32 +85,43 @@ so new prices are patchy. Rough guides, not appraisals.</p>
   <tr>
     <td>Lighting / fan controller</td>
     <td>An NZXT USB controller (shows up only as "NZXT USB Device"), probably the case's RGB and fan hub</td>
-    <td>Usually comes with the case; rarely sold alone.</td>
-    <td class="unknown">with the case</td>
-    <td class="unknown">—</td>
+    <td>Usually comes with the case.</td>
+    <td class="price">$15–25 <span class="guess">guess</span></td>
+    <td class="price">$30–40 <span class="guess">guess</span><br><span class="note">NZXT's RGB &amp; fan controllers, sold alone</span></td>
   </tr>
   <tr>
     <td>Case</td>
-    <td class="unknown">Not readable from software (the firmware says "To Be Filled By O.E.M."). Likely an NZXT case, given the parts.</td>
-    <td class="unknown">Check the model on the case or its label.</td>
-    <td class="unknown">? (NZXT mid-towers: often $40–80 used)</td>
-    <td class="unknown">?</td>
+    <td>Not readable from software. Likely an NZXT mid-tower (H510/H710 class), given the parts.</td>
+    <td>Check the model on the case.</td>
+    <td class="price">$40–80 <span class="guess">guess</span><br><span class="note">H510 ≈ $40–70 used</span></td>
+    <td class="price">$80–150 <span class="guess">guess</span><br><span class="note">NZXT's current mid-towers</span></td>
   </tr>
   <tr>
     <td>Power supply</td>
-    <td class="unknown">Not readable from software.</td>
-    <td class="unknown">Check the label on its side (brand, watts, 80 Plus rating); it matters for any GPU upgrade.</td>
-    <td class="unknown">?</td>
-    <td class="unknown">?</td>
+    <td>Not readable from software. Probably 650–750 W, 80 Plus Gold, for a build like this.</td>
+    <td>Check the label on its side; it matters for any GPU upgrade.</td>
+    <td class="price">$40–60 <span class="guess">guess</span></td>
+    <td class="price">$80–100 <span class="guess">guess</span><br><span class="note">650–750 W Gold, mid-range, Dec 2026</span></td>
   </tr>
   <tr class="total">
     <td>Total</td>
-    <td>The parts priced above</td>
-    <td class="note">Excludes case and power supply. Whole used PCs usually sell for less than their parts added up.</td>
-    <td class="price">≈ $505–780<br><span class="note">mid ≈ $650</span></td>
-    <td class="price">≈ $590–910<br><span class="note">only the five still sold new</span></td>
+    <td>Everything above, guesses included</td>
+    <td class="note">Whole used PCs usually sell for less than their parts added up (often $450–650 for a build like this).</td>
+    <td class="price">≈ $645–985<br><span class="note">mid ≈ $800</span></td>
+    <td class="price">≈ $1,010–1,460<br><span class="note">new, with today's equivalents for the GPU and board</span></td>
   </tr>
 </table>
+
+<h2>Prices right now (December 2026)</h2>
+<ul>
+  <li><b>Memory:</b> DDR4 jumped over the past year as makers wind down production. In December it's flat to slightly
+    falling (32 GB kits ≈ $275 typical, down from $290 in November), but still far above 2024–25.</li>
+  <li><b>SSDs:</b> still high: the cheapest new 1 TB NVMe is ≈ $135–150, roughly triple 2025 prices. Contract prices
+    were still rising this quarter; forecasts see only a 0–5% dip early in 2027.</li>
+  <li><b>Graphics cards:</b> older used cards are rising: a used RTX 3060 sells for ≈ $340–370 (up ~6% this month).
+    The GTX 970 is flat at ≈ $50.</li>
+  <li>So the drives and memory are worth more than they were when bought; the processor, board and graphics card less.</li>
+</ul>
 
 <h2>Worth knowing</h2>
 <ul>
@@ -118,11 +131,9 @@ so new prices are patchy. Rough guides, not appraisals.</p>
     or streaming.</li>
   <li><b>Where the value is:</b> the memory, the Samsung drive and the processor hold most of it. The GTX 970 is
     worth about $50.</li>
-  <li><b>The obvious upgrade:</b> the graphics card. For comparison, a used RTX 3060 12 GB is about $350–365
-    (up ~23% over 90 days), and it would fix 4K streaming outright, with far better games. Check the power supply's
+  <li><b>The obvious upgrade:</b> the graphics card. A used RTX 3060 12 GB is about $340–370
+    (rising), and it would fix 4K streaming outright, with far better games. Check the power supply's
     watts first.</li>
-  <li>DDR4 prices: used 32 GB kits look higher than a year or two ago; this kit alone may be worth three times the
-    graphics card.</li>
 </ul>
 
 <h2>Sources</h2>
@@ -153,6 +164,20 @@ so new prices are patchy. Rough guides, not appraisals.</p>
     <a href="https://www.walmart.com/ip/423765663">Walmart (Kraken M22)</a></li>
   <li>Memory speed: <a href="https://www.tomshardware.com/reviews/best-ram-speed,5951-6.html">Tom's Hardware</a>,
     <a href="https://www.pcgamer.com/does-ram-speed-matter-gaming-amd-intel">PC Gamer</a></li>
+  <li>December 2026 trends: <a href="https://www.digitalcitizen.life/ddr5-and-ddr4-memory-chip-prices-begin-falling-but-retail-ram-kits-remain-expensive/">Digital Citizen (memory)</a>,
+    <a href="https://www.maxmybuild.com/ram/prices">Maxmybuild RAM index</a>,
+    <a href="https://www.pgrid.app/us/advice/ram-prices">PGrid</a>,
+    <a href="https://cheapestssd.com/1tb-nvme-ssd/">CheapestSSD</a>,
+    <a href="https://1tb.us/">1tb.us</a>,
+    <a href="https://shattered.io/ssd-prices-q1-2027-dip-forecast-hdd-prices-still-rising-buy-or-wait-dec-19/">Shattered (SSD outlook)</a>,
+    <a href="https://www.pcprice.watch/gpu-buying-guide/rtx-3060-price-used-and-specs">pcprice.watch (RTX 3060)</a>,
+    <a href="https://www.flipifyapp.com/price-tracker/nvidia-geforce-gtx-970">Flipify (GTX 970)</a></li>
+  <li>Case, power supply, Z490 boards: <a href="https://www.ebay.com/shop/nzxt-h510?_nkw=nzxt+h510">eBay (H510)</a>,
+    <a href="https://www.newegg.com/p/pl?d=nzxt+atx+h510">Newegg (H510)</a>,
+    <a href="https://www.newegg.com/p/pl?d=650w+psu+80+plus+gold">Newegg (650 W Gold)</a>,
+    <a href="https://gamingpcguru.com/best-80-plus-gold-psus/">Gaming PC Guru</a>,
+    <a href="https://www.newegg.com/p/pl?d=Intel+Z490+motherboard">Newegg (Z490)</a>,
+    <a href="https://www.klarna.com/us/shopping/cl/cl35/Motherboards/?attr_60479081=60526552">Klarna (Z490)</a></li>
   <li>RTX 3060: <a href="https://aliteq.com/cheapest-gpu-for-local-ai">Aliteq</a>,
     <a href="https://bottleneckpc.com/gpu/rtx-3060-12gb">Bottleneck PC</a></li>
 </ul>
