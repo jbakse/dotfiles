@@ -31,7 +31,7 @@ nothing.
 
 **No monitor.** The kernel is told a monitor is on the card's HDMI port and given an EDID
 (`hosts/nixbox-virtual-display.edid`: the HP's, with HDMI blocks added so the driver
-allows 4K60 and 1440p60). Niri runs it at 1440p, 1x (`output "HDMI-A-1"` in
+allows 4K60 and 1440p60). Niri runs it at 4K, 1.5x (the layout of 1440p, but sharp) (`output "HDMI-A-1"` in
 `home/niri/config.kdl`). A real monitor can be plugged in alongside.
 
 **Streaming** (`streaming.nix`): Sunshine on the box, Moonlight on the Mac.
@@ -43,8 +43,11 @@ allows 4K60 and 1440p60). Niri runs it at 1440p, 1x (`output "HDMI-A-1"` in
   with 409 until `systemctl --user restart sunshine`.
 - Moonlight settings: Windowed, capture system shortcuts Always, then the green button for
   its own full-screen Space.
-- 4K is limited by the GTX 970's encoder: ~55 fps with ~26 ms host processing (1440p:
-  locked 60 fps, ~8 ms).
+- 4K60 works with the encoder's fastest settings (P1, no second pass): 60 fps, ~14 ms
+  encoding, ~25 ms stream latency in Moonlight's overlay. H.264 encodes faster but didn't
+  lower the total; HEVC (Moonlight's Automatic) looks better per bit. For games, set
+  Moonlight to 1440p (~8 ms encoding) and run the game at 1440p. Test notes:
+  `nixbox-4k-test.html`.
 
 **Switching** (`hammerspoon/init.lua`): F13 goes to the stream, or back to the last Mac
 window you were in. It never sends Moonlight's capture keys: Moonlight keeps its capture
@@ -58,7 +61,7 @@ moving between windows, Opt = words, Ctrl+Opt = Niri. Full chart: `KEYS.html`.
 network only, user jbakse), shown in Finder's sidebar; `nixbox mount` mounts it.
 
 **Games** (`gaming.nix`): Steam with Proton, 32-bit graphics, gamescope. The GTX 970 means
-older or light games. Kernel anti-cheat games won't run; check ProtonDB.
+older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonDB.
 
 ## Decided, and tried and dropped
 
@@ -74,17 +77,14 @@ older or light games. Kernel anti-cheat games won't run; check ProtonDB.
 
 ## Open items
 
-1. Change the login password (`changeme`; only asked for by sudo): `passwd` on the box.
-2. Wake-on-LAN: plug in ethernet, switch it on in the BIOS (often "Power On By PCI-E",
-   with "ErP" off), then try `nixbox stop` and `nixbox start`.
-3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
+1. Ethernet and Wake-on-LAN: plug in ethernet, switch WoL on in the BIOS (often "Power On
+   By PCI-E", with "ErP" off), then try `nixbox stop` and `nixbox start`. Then re-check
+   the stream on ethernet (both machines were on Wi-Fi in the 4K test: occasional
+   stutters and audio crackle, network delay 4–11 ms). The Mac on ethernet too is better.
+2. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
    prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
    overview and tabs; key repeat; Cmd+Tab, Cmd+Space and Ctrl+arrows still going to the
    Mac; Ctrl+Cmd releasing; Ctrl+Cmd+F as Fusion's full screen.
-4. Steam: install a game, run it through Proton, play it over Moonlight.
-5. 4K for work: first `nvenc_preset = 1` and `nvenc_twopass = "disabled"` (and maybe
-   H.264 and a higher bitrate), with Niri at `3840x2160@59.997`, scale 1.5. Then maybe the
-   Intel UHD 630 for encoding (BIOS, VA-API; fiddly). A newer GPU (any RTX) fixes it
-   outright.
-6. Power: always on, or started from the Mac when needed? Decide after living with it.
+3. Steam: install a game, run it through Proton, play it over Moonlight.
+4. Power: always on, or started from the Mac when needed? Decide after living with it.

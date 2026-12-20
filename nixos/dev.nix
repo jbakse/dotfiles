@@ -137,7 +137,7 @@ in
         ''
           echo -e " \033[1;36mgames\033[0m"
           echo -e " \033[33msteam\033[0m          Steam (Proton runs Windows games; check protondb.com)"
-          echo -e " \033[33mgamescope\033[0m      launch option: gamescope -W 3840 -H 2160 -f -- %command%"
+          echo -e " \033[33mgamescope\033[0m      launch option: gamescope -w 2560 -h 1440 -W 3840 -H 2160 -f -- %command% (game at 1440p)"
           echo
           echo -e " \033[1;36mthis machine\033[0m (${config.networking.hostName})"
           echo -e " on a PC keyboard the Windows key is Cmd"

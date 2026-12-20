@@ -37,6 +37,11 @@ in
       output_name = "HDMI-A-1";
       # the web UI is opened from the Mac as nixbox.local, not localhost
       csrf_allowed_origins = "https://nixbox.local:47990";
+      # the encoder's fastest settings: P1 preset, no second pass. With these the GTX 970
+      # streams 4K at a full 60 fps (~14 ms a frame in HEVC); with the defaults it managed
+      # ~52 fps (~17.5 ms). Test notes: ~/dotfiles/nixbox-4k-test.html
+      nvenc_preset = 1;
+      nvenc_twopass = "disabled";
     };
     # the apps Moonlight offers. Defined here, so they can't be edited in the web UI.
     applications.apps = [

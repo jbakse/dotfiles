@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nixbox 4K streaming test</title>
+<style>
+  body { font: 15px/1.5 Inter, -apple-system, sans-serif; background: #1e1e2e; color: #cdd6f4; max-width: 900px; margin: 2em auto; padding: 0 1em; }
+  h1 { font-size: 1.5em; margin-bottom: .2em; }
+  h2 { font-size: 1.1em; color: #89b4fa; margin-top: 2em; }
+  p.sub { color: #a6adc8; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .45em .7em; border-bottom: 1px solid #313244; vertical-align: top; }
+  th { color: #a6adc8; font-weight: 600; }
+  td.good { color: #a6e3a1; } td.bad { color: #f38ba8; } td.meh { color: #f9e2af; }
+  .pending { color: #6c7086; }
+  code { background: #313244; padding: .1em .35em; border-radius: 4px; font-size: .92em; }
+  ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<h1>nixbox 4K streaming test</h1>
+<p class="sub">Started 2026-12-20. Goal: 4K at a steady 60 fps, with encoding well under 16 ms a frame
+(the time added to every key press). Numbers are read on nixbox from NVIDIA's encoder stats.</p>
+
+<h2>Starting point</h2>
+<ul>
+  <li>Before today: 1440p streams at 60 fps, ~8 ms. 4K managed ~55 fps, ~26 ms.</li>
+  <li>nixbox's screen: 2560×1440 at 1x (a virtual monitor on the GTX 970's HDMI port).</li>
+  <li>Sunshine: NVENC on the GTX 970, default encoder settings.</li>
+</ul>
+
+<h2>Rounds</h2>
+<table>
+  <tr><th>#</th><th>Change</th><th>Stream</th><th>Encoder fps</th><th>ms / frame</th><th>Encoder busy</th><th>Stream latency</th><th>Feel</th></tr>
+  <tr><td>0</td><td>Baseline, nothing changed</td><td>4K60 HEVC</td><td class="meh">52–54</td><td class="meh">17.3</td><td>45%</td><td class="pending">not measured</td><td>Feels good, looks soft</td></tr>
+  <tr><td>1</td><td>nixbox's screen to 4K, 1.5x scale</td><td>4K60 HEVC</td><td class="meh">51–53</td><td class="meh">17.5</td><td>44%</td><td class="pending">not measured</td><td>Pretty good; YouTube and audio fine; occasional very minor glitches</td></tr>
+  <tr><td>2</td><td>Fastest encoder preset, second pass off</td><td>4K60 HEVC</td><td class="good">60</td><td class="good">14.4</td><td>40%</td><td class="good">~25 ms</td><td>Smooth animation; a little audio crackle during YouTube</td></tr>
+  <tr><td>3</td><td>H.264 instead of HEVC (bitrate unchanged, 80 Mbps)</td><td>4K60 H.264</td><td class="good">60</td><td class="good">7.7</td><td>21%</td><td class="meh">~32 ms</td><td>Similar, smooth; maybe an occasional minor stutter; some audio crackle</td></tr>
+  <tr><td>4</td><td>CPU (software) encoding: skipped</td><td class="pending">4K60</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td></tr>
+  <tr><td>5</td><td>Intel UHD 630 encoding: skipped</td><td class="pending">4K60</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td><td class="pending">…</td></tr>
+</table>
+
+<h2>End-to-end latency</h2>
+<p>From Moonlight's overlay (Ctrl+Opt+Shift+S), "stream latency" adds up the parts it measures: host processing
+(capture and encode on nixbox) + network + decoding on the Mac + frame queue + drawing on the Mac.
+Round 2: 16.5 + 4 + 3.4 + 0.02 + 0.8 ≈ <b>25 ms</b>.</p>
+<p>What it leaves out, so a key press to a change on screen is longer: the key's trip to nixbox (half of the
+4 ms network figure), the app and Niri drawing the change and waiting for the next frame (0–17 ms at 60 Hz),
+and the Mac's display showing it (0–17 ms). A realistic total is roughly <b>35–60 ms</b>. The app drawing and the display delays happen on a
+local computer too, so what the stream itself adds is about the measured 25 ms (plus the key's 2 ms trip).</p>
+<p>Rounds 0 and 1 had no overlay reading. Before today, 4K had shown ~26 ms host processing (so ~35 ms stream latency).</p>
+
+<h2>Log</h2>
+<ul id="log">
+  <li>Moonlight settings for the test: 4K, 60 fps, bitrate 80 Mbps (Moonlight's automatic choice for 4K60), codec Automatic.</li>
+  <li>Reference: an ordinary 1440p stream measured before starting: 60 fps, 7.7 ms, encoder 23% busy.</li>
+  <li>Round 0: Moonlight chose HEVC. nixbox's screen is still 1440p, so Sunshine scales every frame up to 4K
+    before encoding: that's why it looks soft (no extra detail, just a bigger 1440p picture). 52–54 fps,
+    17.3 ms a frame, encoder 45% busy, rest of the GPU 6%.</li>
+  <li>Round 1: real 4K now (Sunshine grabs the full 3840×2160 picture), and the encoder time is the same as
+    round 0. So enlarging 1440p wasn't costing anything: the encoder itself is the limit, at ~17.5 ms a frame,
+    which tops out around 55 fps. The occasional small glitches likely come from that: about one frame in
+    eight can't be ready in time for 60 fps.</li>
+  <li>Round 2: a full 60 fps. Encoding 14.4 ms a frame (down from 17.5). Moonlight's overlay: host processing
+    15.2 / 17.5 / 16.5 ms (min / max / average), no dropped frames, network 4 ms, decoding on the Mac 3.4 ms.
+    So most of the delay is the encoder; the network and the Mac add about 8 ms. Picture: "pretty good".
+    Audio crackled a little during a YouTube video (minor; to check whether it's new with 4K).</li>
+  <li>Round 3: H.264 encodes in about half the time (7.7 ms vs 14.4, encoder 21% busy), but Moonlight's
+    host processing barely moved: 9.7 / 16.3 / 15.5 ms. The network was worse this time: 11 ms with 11 ms
+    variance (4 ms / 1 ms in round 2), queue delay 0.5 ms, decoding 4.3 ms. Stream latency
+    15.5 + 11 + 4.3 + 0.5 + 0.8 ≈ 32 ms.</li>
+  <li>Network: both ends are on Wi-Fi (nixbox on 5 GHz, 80% signal; the Mac on Wi-Fi too). An 80 Mbps stream
+    over two Wi-Fi hops can jitter, which likely explains the occasional stutters and possibly the
+    audio crackle. Ethernet on nixbox (also needed for Wake-on-LAN) is the next thing to try. A higher
+    bitrate isn't worth testing until then.</li>
+</ul>
+
+<h2>Result</h2>
+<ul>
+  <li><b>Kept: round 2.</b> nixbox's screen at 4K, 1.5x scale; Sunshine's NVENC at preset P1 with no second
+    pass; Moonlight at 4K, 60 fps, 80 Mbps, codec Automatic (HEVC). A full 60 fps, ~14 ms encoding,
+    ~25 ms stream latency.</li>
+  <li>H.264 encodes in half the time but barely lowered the total, and HEVC looks better for the same data.</li>
+  <li>Rounds 4 and 5 skipped: the 970 now reaches 60 fps and the encoder is no longer the main delay, so
+    CPU encoding (slower) and the Intel graphics (fiddly setup) weren't worth it.</li>
+  <li>For games: set Moonlight to 1440p (about 8 ms encoding instead of 14, half the data) and run the game
+    at 1440p (its own setting, or gamescope <code>-w 2560 -h 1440 -W 3840 -H 2160</code>).</li>
+  <li>Next: ethernet on nixbox (and ideally the Mac), then re-check the network figures, stutters and audio
+    crackle.</li>
+</ul>
+</body>
+</html>

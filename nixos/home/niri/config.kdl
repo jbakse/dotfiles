@@ -254,12 +254,13 @@ animations {
 }
 
 // nixbox's virtual monitor (no monitor attached; see hosts/nixbox.nix), which Sunshine
-// streams to the Mac. 1440p at 1x: a locked 60 fps on the GTX 970's encoder. For 4K at
-// 1.5x (same layout, sharper, ~55 fps): mode "3840x2160@59.997" and scale 1.5.
+// streams to the Mac. 4K at 1.5x: the same layout as 1440p, but sharp on the Mac's 4K
+// screen; a full 60 fps with the encoder settings in streaming.nix. For games, set
+// Moonlight to 1440p (Sunshine scales down; less delay) and run the game at 1440p.
 // No effect on the VM, which has no HDMI-A-1.
 output "HDMI-A-1" {
-    mode "2560x1440@59.951"
-    scale 1
+    mode "3840x2160@59.997"
+    scale 1.5
 }
 
 // No hot corners: moving the pointer into the top-left corner doesn't open the overview.
