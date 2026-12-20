@@ -99,14 +99,15 @@ in
           tab = "A-tab";
           grave = "A-grave";
         };
-        # Ctrl+arrows: the Mac moves between Spaces with these, so here they move between
-        # windows (Niri's Mod+arrows; with Shift, the window moves). Ctrl+Up is the
-        # overview, like Mission Control. Apps don't lose word jumps: Opt+arrows reach them
-        # as Ctrl+arrows from the alt layer, which these don't affect.
+        # Ctrl+arrows: the Mac moves between Spaces with these. Here Left/Right move
+        # between windows (Niri's Mod+arrows) and Up/Down between workspaces (Mod+Page_Up/
+        # Down); with Shift, the window or column goes along. Apps don't lose word jumps:
+        # Opt+arrows reach them as Ctrl+arrows from the alt layer, which these don't affect.
         control = {
           left = "M-left";
           right = "M-right";
-          up = "M-o";
+          up = "M-pageup";
+          down = "M-pagedown";
         };
         # Cmd+Shift+3/4/5: screenshots (whole screen / pick an area / the focused window)
         "shift+command" = {
@@ -142,7 +143,9 @@ in
               value = "M-rightmouse";
             }
           ]
-        );
+        )
+        # Ctrl+Opt+Up: the overview, like Mission Control (Ctrl+Up on the Mac)
+        // { up = "M-o"; };
       };
     };
   };
