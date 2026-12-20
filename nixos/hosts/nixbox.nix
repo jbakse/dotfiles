@@ -78,7 +78,7 @@
     '';
   };
 
-  #/ shared folder: ~/shared, which the Mac mounts as smb://nixbox.local/shared
+  #/ shared folder: ~/shared, which the Mac mounts as smb://nixbox.local/nixbox_shared
   # (`nixbox start` or `nixbox mount` there). Signed in as jbakse with a Samba password,
   # set once with `nixbox smbpasswd` on the Mac. Home network only.
   systemd.tmpfiles.rules = [ "d /home/jbakse/shared 0755 jbakse users -" ];
@@ -100,7 +100,7 @@
         "fruit:wipe_intentionally_left_blank_rfork" = "yes";
         "fruit:delete_empty_adfiles" = "yes";
       };
-      shared = {
+      nixbox_shared = {
         path = "/home/jbakse/shared";
         "read only" = "no";
         "valid users" = "jbakse";

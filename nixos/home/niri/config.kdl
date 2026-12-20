@@ -327,6 +327,135 @@ animations {
 
     // Slow down all animations by this factor. Values below 1 speed them up instead.
     // slowdown 3.0
+
+    // Windows glitch in and glitch out. (Niri takes shaders only for opening, closing and
+    // resizing windows; scrolling and workspace changes can't have one.) The helpers are
+    // repeated because each shader is compiled on its own.
+    window-open {
+        duration-ms 320
+        curve "linear"
+        custom-shader r"
+            // cyberpunk glitch (after vibe_tuber's pixel-hacker): bands slip sideways, red
+            // and blue split apart, blocks swap colours, scanlines; the window arrives (or
+            // leaves) band by band. v: how much of the window is there, 0 to 1.
+            float gl_hash(float n) { return fract(sin(n) * 43758.5453); }
+
+            vec4 gl_sample(vec2 uv) {
+                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
+                return texture2D(niri_tex, (niri_geo_to_tex * vec3(uv, 1.0)).st);
+            }
+
+            vec4 gl_glitch(vec3 coords_geo, vec3 size_geo, float v) {
+                if (v >= 0.999) return gl_sample(coords_geo.xy);
+                float g = 1.0 - v;                  // glitch strength
+                float seed = niri_random_seed * 97.0;
+                float tick = floor(v * 16.0);       // the pattern jumps 16 times per animation
+                vec2 uv = coords_geo.xy;
+
+                // bands about 14 px tall slip sideways
+                float band = floor(uv.y * max(8.0, size_geo.y / 14.0));
+                if (gl_hash(band * 1.31 + tick * 7.7 + seed) > 1.0 - 0.7 * g)
+                    uv.x += (gl_hash(band * 1.7 + tick + seed) - 0.5) * 0.35 * g;
+                // and now and then a thin row jumps further
+                float row = floor(uv.y * size_geo.y / 2.0);
+                float hr = gl_hash(row * 0.73 + tick * 3.3 + seed);
+                if (hr > 0.985) uv.x += (hr - 0.985) * 25.0 * g;
+
+                // coarse bands switch on one by one as v rises
+                float coarse = floor(coords_geo.y * 14.0);
+                float shown = gl_hash(coarse * 3.1 + tick * 1.3 + seed) < v * 1.3 - 0.05 ? 1.0 : 0.0;
+
+                // red / blue split (the texture is premultiplied, so alpha comes along)
+                float split = (0.004 + 0.04 * g) * g;
+                vec4 sr = gl_sample(uv + vec2(split, 0.0));
+                vec4 sg = gl_sample(uv);
+                vec4 sb = gl_sample(uv - vec2(split, 0.0));
+                vec3 col = vec3(sr.r, sg.g, sb.b);
+                float alpha = max(max(sr.a, sg.a), sb.a);
+
+                // blocks with their channels swapped, and a magenta or cyan cast on some bands
+                vec2 block = floor(uv * vec2(16.0, 9.0));
+                if (gl_hash(block.x * 13.0 + block.y * 7.0 + tick * 5.0 + seed) > 1.0 - 0.18 * g)
+                    col = col.gbr;
+                float tint = gl_hash(band * 2.9 + tick * 4.1 + seed);
+                if (tint > 1.0 - 0.15 * g)
+                    col += alpha * 0.35 * g * (tint > 1.0 - 0.075 * g ? vec3(1.0, 0.0, 0.8) : vec3(0.0, 0.9, 1.0));
+
+                // scanlines, and the odd dim frame
+                col *= 1.0 - 0.4 * g * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
+                float flicker = (g > 0.3 && gl_hash(tick * 9.1 + seed) > 0.8) ? 0.35 : 1.0;
+
+                return vec4(col, alpha) * shown * flicker;
+            }
+
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                return gl_glitch(coords_geo, size_geo, niri_clamped_progress);
+            }
+        "
+    }
+
+    window-close {
+        duration-ms 260
+        curve "linear"
+        custom-shader r"
+            // cyberpunk glitch (after vibe_tuber's pixel-hacker): bands slip sideways, red
+            // and blue split apart, blocks swap colours, scanlines; the window arrives (or
+            // leaves) band by band. v: how much of the window is there, 0 to 1.
+            float gl_hash(float n) { return fract(sin(n) * 43758.5453); }
+
+            vec4 gl_sample(vec2 uv) {
+                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
+                return texture2D(niri_tex, (niri_geo_to_tex * vec3(uv, 1.0)).st);
+            }
+
+            vec4 gl_glitch(vec3 coords_geo, vec3 size_geo, float v) {
+                if (v >= 0.999) return gl_sample(coords_geo.xy);
+                float g = 1.0 - v;                  // glitch strength
+                float seed = niri_random_seed * 97.0;
+                float tick = floor(v * 16.0);       // the pattern jumps 16 times per animation
+                vec2 uv = coords_geo.xy;
+
+                // bands about 14 px tall slip sideways
+                float band = floor(uv.y * max(8.0, size_geo.y / 14.0));
+                if (gl_hash(band * 1.31 + tick * 7.7 + seed) > 1.0 - 0.7 * g)
+                    uv.x += (gl_hash(band * 1.7 + tick + seed) - 0.5) * 0.35 * g;
+                // and now and then a thin row jumps further
+                float row = floor(uv.y * size_geo.y / 2.0);
+                float hr = gl_hash(row * 0.73 + tick * 3.3 + seed);
+                if (hr > 0.985) uv.x += (hr - 0.985) * 25.0 * g;
+
+                // coarse bands switch on one by one as v rises
+                float coarse = floor(coords_geo.y * 14.0);
+                float shown = gl_hash(coarse * 3.1 + tick * 1.3 + seed) < v * 1.3 - 0.05 ? 1.0 : 0.0;
+
+                // red / blue split (the texture is premultiplied, so alpha comes along)
+                float split = (0.004 + 0.04 * g) * g;
+                vec4 sr = gl_sample(uv + vec2(split, 0.0));
+                vec4 sg = gl_sample(uv);
+                vec4 sb = gl_sample(uv - vec2(split, 0.0));
+                vec3 col = vec3(sr.r, sg.g, sb.b);
+                float alpha = max(max(sr.a, sg.a), sb.a);
+
+                // blocks with their channels swapped, and a magenta or cyan cast on some bands
+                vec2 block = floor(uv * vec2(16.0, 9.0));
+                if (gl_hash(block.x * 13.0 + block.y * 7.0 + tick * 5.0 + seed) > 1.0 - 0.18 * g)
+                    col = col.gbr;
+                float tint = gl_hash(band * 2.9 + tick * 4.1 + seed);
+                if (tint > 1.0 - 0.15 * g)
+                    col += alpha * 0.35 * g * (tint > 1.0 - 0.075 * g ? vec3(1.0, 0.0, 0.8) : vec3(0.0, 0.9, 1.0));
+
+                // scanlines, and the odd dim frame
+                col *= 1.0 - 0.4 * g * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
+                float flicker = (g > 0.3 && gl_hash(tick * 9.1 + seed) > 0.8) ? 0.35 : 1.0;
+
+                return vec4(col, alpha) * shown * flicker;
+            }
+
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                return gl_glitch(coords_geo, size_geo, 1.0 - niri_clamped_progress);
+            }
+        "
+    }
 }
 
 // nixbox's virtual monitor (no monitor attached; see hosts/nixbox.nix), which Sunshine

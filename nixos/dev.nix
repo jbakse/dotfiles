@@ -96,7 +96,7 @@ in
       echo -e " \033[33mCmd+C / Cmd+V\033[0m  copy / paste (terminal too)    \033[33mCtrl+C\033[0m  stop the running program"
       echo -e " \033[33mCmd+Left/Right\033[0m line start / end              \033[33mOpt+Left/Right\033[0m  word left / right"
       echo -e " \033[33mCmd+Space\033[0m      launcher                       \033[33mCmd+Tab\033[0m  recent windows (Cmd+\` same app)"
-      echo -e " \033[33mCtrl+Left/Right\033[0m next window                  \033[33mCtrl+Up/Down\033[0m  next workspace (+Shift moves the window)"
+      echo -e " \033[33mCtrl+Left/Right\033[0m next window                  \033[33mCtrl+Up/Down\033[0m  tabs, then next workspace (+Shift moves)"
       echo -e " \033[33mCmd+W / Cmd+Q\033[0m  close this terminal           \033[33mCtrl+Opt+Q\033[0m  close any window"
       echo -e " \033[33mCmd+Shift+3/4/5\033[0m screenshot screen / area / window    \033[33mCtrl+Cmd+F\033[0m  full screen"
       echo -e " \033[33mctrl-r\033[0m         fuzzy search command history   \033[33mctrl-t\033[0m  fuzzy find files"
@@ -153,7 +153,7 @@ in
           echo
           echo -e " \033[1;36mthis machine\033[0m (${config.networking.hostName})"
           echo -e " on a PC keyboard the Windows key is Cmd"
-          echo -e " \033[33m~/shared\033[0m       shared with the Mac (smb://nixbox.local/shared; the clipboard is shared too)"
+          echo -e " \033[33m~/shared\033[0m       shared with the Mac as nixbox_shared (smb://nixbox.local/nixbox_shared; the clipboard is shared too)"
           echo -e " streamed to the Mac with Moonlight (Ctrl+Opt+Shift+Q leaves, +Z releases the keyboard)"
           echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
           echo

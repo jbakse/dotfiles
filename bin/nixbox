@@ -10,7 +10,7 @@
 #   nixbox reboot       restart the box
 #   nixbox clipboard on|off|status   share the clipboard with the Mac (text only;
 #                       reconnects by itself, e.g. after the box restarts)
-#   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/shared)
+#   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/nixbox_shared)
 #   nixbox smbpasswd    set the password Finder uses for ~/shared (in a real terminal)
 #
 # The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
@@ -71,12 +71,12 @@ clip_off() {
   rm -f $CLIP_PID
 }
 
-# Finder mounts it in /Volumes/shared; the first time it asks for the Samba password
+# Finder mounts it as /Volumes/nixbox_shared; the first time it asks for the Samba password
 # (set on the box with `sudo smbpasswd -a jbakse`) and can keep it in the keychain
-mount_shared() { open "smb://jbakse@$HOST/shared"; }
+mount_shared() { open "smb://jbakse@$HOST/nixbox_shared"; }
 unmount_shared() {
   local v
-  v=$(mount | sed -n "s|^//jbakse@${HOST%%.*}[^ ]*/shared on \(.*\) (smbfs.*|\1|p" | head -1)
+  v=$(mount | sed -n "s|^//jbakse@${HOST%%.*}[^ ]*/nixbox_shared on \(.*\) (smbfs.*|\1|p" | head -1)
   [[ -n $v ]] && diskutil unmount "$v" >/dev/null 2>&1
 }
 
