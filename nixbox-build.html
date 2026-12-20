@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nixbox build and market prices</title>
+<style>
+  body { font: 15px/1.5 Inter, -apple-system, sans-serif; background: #1e1e2e; color: #cdd6f4; max-width: 1000px; margin: 2em auto; padding: 0 1em; }
+  h1 { font-size: 1.5em; margin-bottom: .2em; }
+  h2 { font-size: 1.1em; color: #89b4fa; margin-top: 2em; }
+  p.sub { color: #a6adc8; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .5em .7em; border-bottom: 1px solid #313244; vertical-align: top; }
+  th { color: #a6adc8; font-weight: 600; }
+  td.price { white-space: nowrap; color: #a6e3a1; font-weight: 600; }
+  td.unknown { color: #6c7086; }
+  tr.total td { border-top: 2px solid #45475a; font-weight: 600; }
+  .note { color: #a6adc8; font-size: .92em; }
+  .flag { color: #f9e2af; }
+  code { background: #313244; padding: .1em .35em; border-radius: 4px; font-size: .92em; }
+  a { color: #89b4fa; }
+  ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<h1>nixbox: the build, and what it's worth used</h1>
+<p class="sub">Parts read from the machine itself on 2026-12-20 (firmware tables, PCI and USB ids, drive SMART data).
+Prices are US used-market figures found on 2026-12-20, mostly eBay asking prices and price trackers; sold prices
+usually run a little lower. Rough guides, not appraisals.</p>
+
+<h2>Parts</h2>
+<table>
+  <tr><th>Part</th><th>What it is</th><th>Condition / notes</th><th>Used price</th></tr>
+  <tr>
+    <td>Graphics card</td>
+    <td><b>NVIDIA GeForce GTX 970</b>, 4 GB, made by ASUS (2014 design)</td>
+    <td>Works; legacy NVIDIA driver only. Streams 4K60 after tuning. The weakest part for games.</td>
+    <td class="price">$40–55<br><span class="note">sold ≈ $50</span></td>
+  </tr>
+  <tr>
+    <td>Processor</td>
+    <td><b>Intel Core i5-10600K</b>, 6 cores / 12 threads, 4.1 GHz (up to 4.8), LGA1200, 2020</td>
+    <td>Unlocked (overclockable). Its built-in UHD 630 graphics are switched off in the BIOS.</td>
+    <td class="price">$90–150<br><span class="note">typical ≈ $100</span></td>
+  </tr>
+  <tr>
+    <td>Motherboard</td>
+    <td><b>NZXT N7 Z490</b>, ATX, Z490 chipset; built in: Realtek 2.5 Gb ethernet, Intel Wi-Fi 6 AX200 with Bluetooth</td>
+    <td>BIOS P1.40 (2021-01-19). Colour not recorded (sold in black and white).</td>
+    <td class="price">$50–140<br><span class="note">open box $100–150</span></td>
+  </tr>
+  <tr>
+    <td>Memory</td>
+    <td><b>32 GB DDR4</b>: 2 × 16 GB G.Skill Trident Z RGB DDR4-3000 CL16 (<code>F4-3000C16D-32GTZR</code>)</td>
+    <td class="flag">Rated 3000 MT/s but running at 2133: the BIOS's XMP profile is off. Two slots free.</td>
+    <td class="price">$140–180<br><span class="note">this exact kit ≈ $160</span></td>
+  </tr>
+  <tr>
+    <td>Main drive</td>
+    <td><b>Samsung 970 EVO Plus 1 TB</b>, NVMe M.2, PCIe 3.0</td>
+    <td>NixOS lives here. 1,716 hours powered on, 1 TB written, 0% of rated wear used.</td>
+    <td class="price">$110–140<br><span class="note">typical ≈ $125</span></td>
+  </tr>
+  <tr>
+    <td>Second drive</td>
+    <td><b>Mushkin Helix-L 1 TB</b> (<code>MKNSSDHL1TB-D8</code>), NVMe M.2, PCIe 3.0, budget DRAM-less</td>
+    <td>Wiped, still installed (planned for a Mac enclosure). 2,863 hours, 4.3 TB written, 0% wear used.</td>
+    <td class="price">$35–60<br><span class="note">estimate; new ≈ $94 in 2025</span></td>
+  </tr>
+  <tr>
+    <td>CPU cooler</td>
+    <td><b>NZXT Kraken M22</b>, 120 mm all-in-one liquid cooler, RGB</td>
+    <td>Seen over USB. Launched at $99.99 (2018).</td>
+    <td class="price">$40–55</td>
+  </tr>
+  <tr>
+    <td>Lighting / fan controller</td>
+    <td>An NZXT USB controller (shows up only as "NZXT USB Device"), probably the case's RGB and fan hub</td>
+    <td>Usually comes with the case; rarely sold alone.</td>
+    <td class="unknown">with the case</td>
+  </tr>
+  <tr>
+    <td>Case</td>
+    <td class="unknown">Not readable from software (the firmware says "To Be Filled By O.E.M."). Likely an NZXT case, given the parts.</td>
+    <td class="unknown">Check the model on the case or its label.</td>
+    <td class="unknown">? (NZXT mid-towers: often $40–80 used)</td>
+  </tr>
+  <tr>
+    <td>Power supply</td>
+    <td class="unknown">Not readable from software.</td>
+    <td class="unknown">Check the label on its side (brand, watts, 80 Plus rating); it matters for any GPU upgrade.</td>
+    <td class="unknown">?</td>
+  </tr>
+  <tr class="total">
+    <td>Total</td>
+    <td>The parts priced above</td>
+    <td class="note">Excludes case and power supply. Whole used PCs usually sell for less than their parts added up.</td>
+    <td class="price">≈ $505–780<br><span class="note">mid ≈ $650</span></td>
+  </tr>
+</table>
+
+<h2>Worth knowing</h2>
+<ul>
+  <li><b>Free speed-up:</b> the memory runs at 2133 instead of its rated 3000. Turning on XMP in the BIOS fixes it
+    (add it to the next BIOS visit, with Wake-on-LAN and the F1 prompt).</li>
+  <li><b>Where the value is:</b> the memory, the Samsung drive and the processor hold most of it. The GTX 970 is
+    worth about $50.</li>
+  <li><b>The obvious upgrade:</b> the graphics card. For comparison, a used RTX 3060 12 GB is about $350–365
+    (up ~23% over 90 days), and it would fix 4K streaming outright, with far better games. Check the power supply's
+    watts first.</li>
+  <li>DDR4 prices: used 32 GB kits look higher than a year or two ago; this kit alone may be worth three times the
+    graphics card.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="note">
+  <li>GTX 970: <a href="https://www.getpcparts.com/market-prices/gpu-graphics-cards/gtx-970">GetPCParts</a>,
+    <a href="https://bestvaluegpu.com/history/new-and-used-gtx-970-price-history-and-specs/">BestValueGPU</a>,
+    <a href="https://resaleprices.com/gpu/nvidia-gtx-970">ResalePrices</a>,
+    <a href="https://www.ebay.com/b/NVIDIA-GeForce-GTX-970-NVIDIA-Computer-Graphics-Cards/27386/bn_7116462398">eBay</a></li>
+  <li>i5-10600K: <a href="https://www.ebay.com/p/24039054204">eBay product page</a>,
+    <a href="https://www.ebay.com/sch/i.html?_nkw=intel+core+i5-10600k&_sop=12">eBay listings</a></li>
+  <li>NZXT N7 Z490: <a href="https://www.ebay.com/itm/266334337876">eBay</a>,
+    <a href="https://www.ebay.com/itm/158339576347">eBay</a>,
+    <a href="https://www.ebay.ca/sch/i.html?_nkw=nzxt+n7+z490">eBay Canada</a></li>
+  <li>Memory: <a href="https://www.ebay.com/itm/147516299767">eBay (F4-3000C16D-32GTZR)</a>,
+    <a href="https://ramlist.com/products/unknown-g-skill-tridentz-rgb-series-32gb-4x8gb-ddr4-3000-gaming-memory">RamList</a></li>
+  <li>Samsung 970 EVO Plus: <a href="https://ramlist.com/ssd/samsung-samsung-970-evo-plus-1tb-m-2-nvme-internal-ssd-black-mz-v7s1t0-mzvlb1t0hblr-used">RamList</a>,
+    <a href="https://www.ebay.com/p/10030521086?iid=304754070073">eBay</a></li>
+  <li>Mushkin Helix-L: <a href="https://www.productchart.com/ssd_drives/27633">ProductChart</a>,
+    <a href="https://www.tomshardware.com/reviews/mushkin-helix-l-nvme-ssd">Tom's Hardware</a></li>
+  <li>Kraken M22: <a href="https://nzxt.com/news/nzxt-introduces-the-new-kraken-m-series">NZXT</a>,
+    <a href="https://www.ebay.com/itm/365429068685">eBay</a></li>
+  <li>RTX 3060: <a href="https://aliteq.com/cheapest-gpu-for-local-ai">Aliteq</a>,
+    <a href="https://bottleneckpc.com/gpu/rtx-3060-12gb">Bottleneck PC</a></li>
+</ul>
+</body>
+</html>

@@ -84,6 +84,7 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
      (BIOS settings weren't reset: the Intel graphics are still off.)
    - Wake-on-LAN: switch it on (often "Power On By PCI-E"), with "ErP" off. Linux's side is
      ready (enp2s0, Wake-on: g). Then try `nixbox stop` and `nixbox start`.
+   - Memory: turn on XMP. The G.Skill DDR4-3000 kit runs at 2133 without it.
    - Ethernet is connected (1 Gb/s, 192.168.0.125; Wi-Fi stays up as a backup). Re-check
      the stream on the cable: in the 4K test, on Wi-Fi, network delay was 4–11 ms with
      occasional stutters and audio crackle. The Mac on ethernet too would be better.
