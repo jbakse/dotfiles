@@ -31,7 +31,6 @@
     glycin-loaders # image loading for newer GNOME apps, which show blank images without it;
                    # see pathsToLink below
     wl-clipboard # wl-copy / wl-paste, used by the Mac clipboard sync
-    quickshell # runs the glitch overlay (home/glitch/shell.qml)
     (callPackage ./pkgs/calculon.nix { }) # notepad calculator with units (Soulver's syntax)
     # theme pieces
     adw-gtk3
@@ -71,9 +70,6 @@
     "d /home/jbakse/.config 0755 jbakse users -"
     "d /home/jbakse/.config/niri 0755 jbakse users -"
     "d /home/jbakse/.config/noctalia 0755 jbakse users -"
-    "d /home/jbakse/.config/quickshell 0755 jbakse users -"
-    "d /home/jbakse/.config/quickshell/glitch 0755 jbakse users -"
-    "L+ /home/jbakse/.config/quickshell/glitch/shell.qml - - - - ${./home/glitch/shell.qml}"
     "L+ /home/jbakse/.config/niri/config.kdl - - - - ${./home/niri/config.kdl}"
     "L+ /home/jbakse/.nethackrc - - - - ${./home/nethack/nethackrc}"
     # Noctalia rewrites its own settings (from its settings window), so this is only a

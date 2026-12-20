@@ -293,10 +293,6 @@ layout {
 // Noctalia: the bar, launcher, notifications, lock screen and wallpaper.
 spawn-at-startup "noctalia-shell"
 
-// Glitch overlay: a short glitch burst when focus or the workspace changes
-// (home/glitch/shell.qml)
-spawn-at-startup "quickshell" "-c" "glitch"
-
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
