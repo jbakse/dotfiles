@@ -83,7 +83,7 @@ local function describe(win)
   return string.format("%s: %s", win:application():name(), win:title())
 end
 
-local function toMac()
+local function goToMacWindow()
   local win, why = pickMacWindow()
   if win then
     log.i("leaving the stream for the " .. why .. " (" .. describe(win) .. ")")
@@ -93,6 +93,14 @@ local function toMac()
     log.i("leaving the stream: no Mac window, going to the first Space")
     if first then hs.spaces.gotoSpace(first) end
   end
+end
+
+-- Ctrl+Opt+Shift+Z is a toggle, and Moonlight doesn't always let go when another window
+-- takes focus: then the next F13 into the stream toggled capture off. So release it here
+-- first (the chord takes about 0.16s), and only then switch.
+local function toMac()
+  sendCaptureChord()
+  hs.timer.doAfter(0.25, goToMacWindow)
 end
 
 local capturePoll, spaceWait = nil, nil
