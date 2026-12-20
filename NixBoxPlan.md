@@ -288,7 +288,7 @@ and Ctrl outright (breaks terminal Ctrl+C and Niri's keys).
 ## Phase 3: make it feel like the VM
 
 Status 2026-12-20: clipboard, shared folder, start/stop, SwiftBar row and skills done.
-Left for you: set the Samba password once (`sudo smbpasswd -a jbakse` on the box); for
+Left for you: set the Samba password once (`nixbox smbpasswd`, in a real terminal); for
 Wake-on-LAN, plug in ethernet and switch wake-on-LAN on in the BIOS (often "Power On By
 PCI-E", with "ErP" off), then try `nixbox stop` and `nixbox start`.
 

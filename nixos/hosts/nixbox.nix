@@ -80,7 +80,7 @@
 
   #/ shared folder: ~/shared, which the Mac mounts as smb://nixbox.local/shared
   # (`nixbox start` or `nixbox mount` there). Signed in as jbakse with a Samba password,
-  # set once on the box: sudo smbpasswd -a jbakse. Home network only.
+  # set once with `nixbox smbpasswd` on the Mac. Home network only.
   systemd.tmpfiles.rules = [ "d /home/jbakse/shared 0755 jbakse users -" ];
   services.samba = {
     enable = true;

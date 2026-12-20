@@ -11,6 +11,7 @@
 #   nixbox clipboard on|off|status   share the clipboard with the Mac (text only;
 #                       reconnects by itself, e.g. after the box restarts)
 #   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/shared)
+#   nixbox smbpasswd    set the password Finder uses for ~/shared (in a real terminal)
 #
 # The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
 # (hosts/nixbox.nix). `rebuild` copies nixos/ to /root/nixos on the box and builds it
@@ -122,8 +123,9 @@ case "$1" in
     esac
     ;;
   mount) mount_shared ;;
+  smbpasswd) ssh $SSH_OPTS -t root@$HOST smbpasswd -a jbakse ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac
