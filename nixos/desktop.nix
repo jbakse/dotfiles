@@ -5,6 +5,8 @@
 # in ~/.config inside Linux are replaced on the next rebuild.
 { pkgs, ... }:
 {
+  imports = [ ./theme.nix ];
+
   programs.niri.enable = true;
 
   # no login screen: boot straight into Niri
@@ -46,25 +48,8 @@
     inter # UI font
     nerd-fonts.monaspace # terminal font (the Monaspice family, as on the Mac)
   ];
-  fonts.fontconfig.defaultFonts = {
-    sansSerif = [ "Inter" ];
-    monospace = [ "MonaspiceNe Nerd Font" ];
-  };
-
-  #/ dark theme, icons, cursor and fonts for GTK apps
+  # (default fonts, GTK theme, icons and cursor: theme.nix)
   programs.dconf.enable = true;
-  programs.dconf.profiles.user.databases = [
-    {
-      settings."org/gnome/desktop/interface" = {
-        color-scheme = "prefer-dark";
-        gtk-theme = "adw-gtk3-dark";
-        icon-theme = "Papirus-Dark";
-        cursor-theme = "Bibata-Modern-Classic";
-        font-name = "Inter 11";
-        monospace-font-name = "MonaspiceNe Nerd Font 11";
-      };
-    }
-  ];
 
   services.upower.enable = true; # Noctalia asks it about power and battery state
 
@@ -84,10 +69,8 @@
   systemd.tmpfiles.rules = [
     "d /home/jbakse/.config 0755 jbakse users -"
     "d /home/jbakse/.config/niri 0755 jbakse users -"
-    "d /home/jbakse/.config/alacritty 0755 jbakse users -"
     "d /home/jbakse/.config/noctalia 0755 jbakse users -"
     "L+ /home/jbakse/.config/niri/config.kdl - - - - ${./home/niri/config.kdl}"
-    "L+ /home/jbakse/.config/alacritty/alacritty.toml - - - - ${./home/alacritty/alacritty.toml}"
     "L+ /home/jbakse/.nethackrc - - - - ${./home/nethack/nethackrc}"
     # Noctalia rewrites its own settings (from its settings window), so this is only a
     # starting point, copied once if the file does not exist yet

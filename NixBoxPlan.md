@@ -284,6 +284,9 @@ and Ctrl outright (breaks terminal Ctrl+C and Niri's keys).
    keys, Ctrl+Opt+Up overview, Ctrl+Opt+Down tabs; key repeat (375 ms, 11/s); whether
    Cmd+Tab, Cmd+Space and Ctrl+arrows still go to the Mac; Ctrl+Cmd still releases, and
    Ctrl+Cmd+F is Fusion's full screen. The Fusion change isn't in git (setup.zsh could do it).
+   **Before the VM's next rebuild** (Stylix/Home Manager arrived 2026-12-20): the old
+   root-owned link blocks Home Manager, so first run
+   `linux-vm run rm /home/jbakse/.config/alacritty/alacritty.toml`, as on nixbox.
 
 ## Phase 3: make it feel like the VM
 
