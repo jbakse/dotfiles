@@ -2,7 +2,7 @@
 --
 --   F13 on the Mac     brings the stream forward (macOS switches to its Space) and gives
 --                      Linux the keyboard (Moonlight's Ctrl+Opt+Shift+Z)
---   F13 in the stream  goes back to the Mac app you were last using (and its Space);
+--   F13 in the stream  goes back to the Mac window you were last in (and its Space);
 --                      Moonlight lets go of the keyboard when it loses focus
 -- With Moonlight set to capture system shortcuts Always, every other key (Cmd+Tab,
 -- Cmd+Space, Ctrl+arrows...) goes to Linux while in the stream. F13 never reaches Linux.
@@ -14,8 +14,6 @@ local MOONLIGHT = "Moonlight"
 local F13 = hs.keycodes.map["f13"]
 local types = hs.eventtap.event.types
 local log = hs.logger.new("moonlight", "info")
-
-local lastMacApp = nil -- where F13 in the stream goes back to
 
 local function moonlightInFront()
   local app = hs.application.frontmostApplication()
@@ -40,7 +38,7 @@ local function sendCaptureChord()
   for i, st in ipairs(steps) do
     local e = ev({}, st[1], st[2])
     e:setFlags(st[3])
-    hs.timer.doAfter(0.03 * i, function()
+    hs.timer.doAfter(0.02 * i, function()
       -- never let the Z land anywhere but Moonlight: in a terminal, Ctrl+Z suspends the
       -- running program (modifier presses and releases are harmless, so those always go)
       if st[1] == "z" and not moonlightInFront() then return end
@@ -49,9 +47,48 @@ local function sendCaptureChord()
   end
 end
 
+-- The last Mac window you were in, so F13 in the stream can go back to it. Windows, not
+-- apps: a menu-bar app (SwiftBar, Control Center...) counts as an app coming to the front
+-- but has no window, so going back to it let go of the keyboard without leaving the
+-- stream's Space. Focusing a window makes macOS switch to its Space.
+local function isMacWindow(win)
+  local app = win and win:application()
+  return app ~= nil and app:name() ~= MOONLIGHT and win:isStandard() and win:isVisible()
+end
+macWindows = hs.window.filter.new(isMacWindow) -- all Spaces
+lastMacWindow = nil
+macWindows:subscribe(hs.window.filter.windowFocused, function(win) lastMacWindow = win end)
+
+-- where F13 in the stream goes: the last window; if it's gone, the most recently used
+-- other window; if there's none, nil (go to the first Space)
+function pickMacWindow()
+  if lastMacWindow and isMacWindow(lastMacWindow) then return lastMacWindow, "last window" end
+  for _, win in ipairs(macWindows:getWindows(hs.window.filter.sortByFocused)) do
+    if isMacWindow(win) then return win, "most recent window" end
+  end
+  return nil
+end
+
+local function describe(win)
+  return string.format("%s: %s", win:application():name(), win:title())
+end
+
+local function toMac()
+  local win, why = pickMacWindow()
+  if win then
+    log.i("leaving the stream for the " .. why .. " (" .. describe(win) .. ")")
+    win:focus()
+  else
+    local first = hs.spaces.spacesForScreen(hs.screen.primaryScreen())[1]
+    log.i("leaving the stream: no Mac window, going to the first Space")
+    if first then hs.spaces.gotoSpace(first) end
+  end
+end
+
+local capturePoll = nil
 local function toStream()
-  local front = hs.application.frontmostApplication()
-  if front and front:name() ~= MOONLIGHT then lastMacApp = front end
+  local front = hs.window.focusedWindow()
+  if isMacWindow(front) then lastMacWindow = front end
   local app = hs.application.get(MOONLIGHT)
   if not app then
     hs.application.launchOrFocus(MOONLIGHT) -- not running: just open it
@@ -59,29 +96,20 @@ local function toStream()
   end
   local win = app:mainWindow()
   if win then win:focus() else app:activate(true) end
-  -- give the Space animation time to finish, then capture
-  hs.timer.doAfter(0.7, function()
+  -- send the capture chord as soon as Moonlight is in front (give up after 3 seconds)
+  if capturePoll then capturePoll:stop() end
+  local started = hs.timer.secondsSinceEpoch()
+  capturePoll = hs.timer.doEvery(0.05, function()
     if moonlightInFront() then
-      log.i("in the stream: sending the capture chord")
+      capturePoll:stop()
+      log.i(string.format("in the stream after %.2fs: sending the capture chord", hs.timer.secondsSinceEpoch() - started))
       sendCaptureChord()
+    elseif hs.timer.secondsSinceEpoch() - started > 3 then
+      capturePoll:stop()
+      log.w("Moonlight never came to the front")
     end
   end)
 end
-
-local function toMac()
-  log.i("leaving the stream")
-  if lastMacApp and lastMacApp:isRunning() then
-    lastMacApp:activate()
-  else
-    hs.application.launchOrFocus("Finder")
-  end
-end
-
--- remember the last Mac app, so F13 can go back to it
-appWatcher = hs.application.watcher.new(function(name, event, app)
-  if event == hs.application.watcher.activated and name ~= MOONLIGHT then lastMacApp = app end
-end)
-appWatcher:start()
 
 f13Tap = hs.eventtap.new({ types.keyDown, types.keyUp }, function(ev)
   if ev:getKeyCode() ~= F13 then return false end
