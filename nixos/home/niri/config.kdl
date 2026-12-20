@@ -671,6 +671,7 @@ cursor {
 
 // The backdrop behind the workspaces in the overview (Mod+O).
 overview {
+    zoom 0.3 // smaller than the default 0.5, so more workspaces fit
     backdrop-color "#11111b"
 }
 
