@@ -98,6 +98,7 @@ in
       echo -e " \033[33mCmd+Space\033[0m      launcher                       \033[33mCmd+Tab\033[0m  recent windows (Cmd+\` same app)"
       echo -e " \033[33mCtrl+Left/Right\033[0m next window                  \033[33mCtrl+Up/Down\033[0m  tabs, then next workspace (+Shift moves)"
       echo -e " \033[33mCmd+W / Cmd+Q\033[0m  close this terminal           \033[33mCtrl+Opt+Q\033[0m  close any window"
+      echo -e " \033[33mCtrl+[ / Ctrl+]\033[0m pull window into the next column (tabs) / push out"
       echo -e " \033[33mCmd+Shift+3/4/5\033[0m screenshot screen / area / window    \033[33mCtrl+Cmd+F\033[0m  full screen"
       echo -e " \033[33mctrl-r\033[0m         fuzzy search command history   \033[33mctrl-t\033[0m  fuzzy find files"
       echo

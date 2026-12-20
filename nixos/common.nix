@@ -109,6 +109,11 @@ in
           right = "M-right";
           up = "M-up";
           down = "M-down";
+          # Ctrl+[ / ]: pull the window into the column beside it (as a tab), or push it
+          # back out, like Ctrl+Opt+[ / ] (Niri's Mod+[ / ]). Cmd+[ / ] are unaffected.
+          # Lost: Ctrl+[ as Escape in terminals.
+          leftbrace = "M-leftbrace";
+          rightbrace = "M-rightbrace";
         };
         # Ctrl+Shift+arrows move the window: Up/Down within its column, then on into the
         # workspace above or below (Niri's Mod+Shift+Up/Down); Left/Right move the column.
