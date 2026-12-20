@@ -18,6 +18,7 @@
 VMX=~/"Virtual Machines.localized/NixOS.vmwarevm/NixOS.vmx"
 VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"
 BIN=${0:A:h}
+SELF=${0:A}
 SRC=$BIN:h/nixos
 SHARED=~/linux-shared
 SSH_OPTS=(-o UserKnownHostsFile=$HOME/.ssh/known_hosts_linux_vm -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8)
@@ -41,34 +42,10 @@ guest() {
   ssh $SSH_OPTS "$1@$ip" "${@:2}"
 }
 
-CLIP_PID=${TMPDIR:-/tmp}/linux-vm-clipboard.pid
-CLIP_LOG=${TMPDIR:-/tmp}/linux-vm-clipboard.log
-clip_running() { [[ -f $CLIP_PID ]] && kill -0 $(<$CLIP_PID) 2>/dev/null; }
-
-# run the clipboard sync in the background until `clipboard off`: wait for the VM to
-# answer, sync, and when the connection drops (Mac sleep, VM reboot) wait and reconnect
-clip_on() {
-  clip_running && return
-  (
-    while true; do
-      if ip=$(guest_ip) && ssh $SSH_OPTS -o BatchMode=yes jbakse@$ip true 2>/dev/null; then
-        echo "$(date '+%F %T') connected to $ip"
-        $BIN/linux-clipboard $ip $HOME/.ssh/known_hosts_linux_vm
-        echo "$(date '+%F %T') disconnected"
-      fi
-      sleep 5
-    done
-  ) >>$CLIP_LOG 2>&1 &!
-  echo $! > $CLIP_PID
-}
-
-clip_off() {
-  clip_running || { rm -f $CLIP_PID; return; }
-  local pid=$(<$CLIP_PID) kids
-  kids=($(pgrep -P $pid))
-  kill $pid; (( $#kids )) && kill $kids 2>/dev/null
-  rm -f $CLIP_PID
-}
+# clipboard sharing: bin/linux-clipboard runs it in the background
+clip_on() { $BIN/linux-clipboard on linux-vm $HOME/.ssh/known_hosts_linux_vm $SELF ip; }
+clip_off() { $BIN/linux-clipboard off linux-vm; }
+clip_running() { [[ $($BIN/linux-clipboard status linux-vm) == on ]]; }
 
 case "$1" in
   start)
@@ -97,6 +74,7 @@ case "$1" in
     guest root "$@"
     ;;
   ssh) guest jbakse ;;
+  ip) guest_ip ;; # the VM's address (used by the clipboard sync)
   *)
     sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 1

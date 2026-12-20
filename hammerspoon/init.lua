@@ -13,17 +13,7 @@
 local MOONLIGHT = "Moonlight"
 local F13 = hs.keycodes.map["f13"]
 local types = hs.eventtap.event.types
-local logger = hs.logger.new("moonlight", "info")
--- the F13 log also goes to ~/Library/Logs/hammerspoon-f13.log, to check what F13 did
-local logPath = os.getenv("HOME") .. "/Library/Logs/hammerspoon-f13.log"
-local function toFile(level, msg)
-  local f = io.open(logPath, "a")
-  if f then f:write(os.date("%H:%M:%S ") .. level .. " " .. msg .. "\n"); f:close() end
-end
-local log = {
-  i = function(msg) logger.i(msg); toFile("info", msg) end,
-  w = function(msg) logger.w(msg); toFile("warn", msg) end,
-}
+local log = hs.logger.new("moonlight", "info")
 
 local function moonlightInFront()
   local app = hs.application.frontmostApplication()

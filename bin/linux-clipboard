@@ -1,48 +1,89 @@
 #!/bin/zsh
 # linux-clipboard: keep the Mac clipboard and a Linux machine's clipboard in sync (the
-# VM or nixbox). Text only. Normally started and stopped through `linux-vm clipboard
-# on|off` or `nixbox clipboard on|off` (and started by their `start`).
+# VM or nixbox). Text only. Used through `linux-vm clipboard on|off` and `nixbox
+# clipboard on|off` (and their start/stop).
 #
-#   linux-clipboard HOST KNOWN_HOSTS   run in the foreground until HOST goes away
-#                                      (KNOWN_HOSTS: that machine's ssh known_hosts file)
+#   linux-clipboard on NAME KNOWN_HOSTS ADDR_CMD..   sync in the background until `off`;
+#                       ADDR_CMD prints the machine's address and is asked again on each
+#                       reconnect (Mac sleep, machine restart)
+#   linux-clipboard off NAME
+#   linux-clipboard status NAME                       on / off
+#   linux-clipboard sync HOST KNOWN_HOSTS             sync in the foreground until HOST goes away
 #
+# NAME names the pid and log files: $TMPDIR/NAME-clipboard.pid and .log.
 # How it works: one ssh session runs `wl-paste --watch` in Linux, which reports every
 # clipboard change there; this script puts that text on the Mac clipboard. In the other
 # direction it checks the Mac clipboard a few times a second and sends changes to Linux
 # with `wl-copy`. A hash of the last text synced stops the two directions echoing.
 # Note: everything copied on the Mac, including passwords, is sent to the Linux machine.
 
-host=$1 known=$2
-[[ -n $host && -n $known ]] || { echo "usage: linux-clipboard HOST KNOWN_HOSTS" >&2; exit 1; }
+pidfile() { echo ${TMPDIR:-/tmp}/$1-clipboard.pid; }
+running() { local f=$(pidfile $1); [[ -f $f ]] && kill -0 $(<$f) 2>/dev/null; }
 
-SSH=(ssh -o UserKnownHostsFile=$known -o StrictHostKeyChecking=accept-new
-     -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=2
-     -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-linux-clipboard-%C -o ControlPersist=120
-     jbakse@$host)
-GUEST_ENV='export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1;'
-state=${TMPDIR:-/tmp}/linux-clipboard-${host//[^A-Za-z0-9.]/_}.last # hash of the last text synced, either way
+sync_with() {
+  local host=$1 known=$2
+  local SSH=(ssh -o UserKnownHostsFile=$known -o StrictHostKeyChecking=accept-new
+       -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=2
+       -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-linux-clipboard-%C -o ControlPersist=120
+       jbakse@$host)
+  local GUEST_ENV='export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1;'
+  local state=${TMPDIR:-/tmp}/linux-clipboard-${host//[^A-Za-z0-9.]/_}.last # hash of the last text synced
 
-hash() { shasum | cut -d' ' -f1; }
-pbpaste | hash > $state # start from the Mac's current clipboard without sending it
+  hash() { shasum | cut -d' ' -f1; }
+  pbpaste | hash > $state # start from the Mac's current clipboard without sending it
 
-# Linux -> Mac: one base64 line per clipboard change in Linux
-$SSH "$GUEST_ENV wl-paste --type text --watch sh -c 'base64 -w0; echo'" 2>/dev/null |
-  while read -r line; do
-    [[ -n $line ]] || continue
-    h=$(print -r -- $line | base64 -d | hash)
-    [[ $h == $(<$state) ]] && continue
-    print -r -- $h > $state
-    print -r -- $line | base64 -d | pbcopy
-  done &
-watcher=$!
-trap 'kill $watcher 2>/dev/null; pkill -P $$ 2>/dev/null' EXIT INT TERM
+  # Linux -> Mac: one base64 line per clipboard change in Linux
+  $SSH "$GUEST_ENV wl-paste --type text --watch sh -c 'base64 -w0; echo'" 2>/dev/null |
+    while read -r line; do
+      [[ -n $line ]] || continue
+      h=$(print -r -- $line | base64 -d | hash)
+      [[ $h == $(<$state) ]] && continue
+      print -r -- $h > $state
+      print -r -- $line | base64 -d | pbcopy
+    done &
+  local watcher=$!
+  trap 'kill $watcher 2>/dev/null; pkill -P $$ 2>/dev/null' EXIT INT TERM
 
-# Mac -> Linux: poll, because macOS has no command-line clipboard change event
-while kill -0 $watcher 2>/dev/null; do
-  h=$(pbpaste | hash)
-  if [[ $h != $(<$state) && -n $(pbpaste | head -c 1) ]]; then
-    print -r -- $h > $state
-    pbpaste | $SSH "$GUEST_ENV wl-copy >/dev/null 2>&1" 2>/dev/null
-  fi
-  sleep 0.6
-done
+  # Mac -> Linux: poll, because macOS has no command-line clipboard change event
+  while kill -0 $watcher 2>/dev/null; do
+    h=$(pbpaste | hash)
+    if [[ $h != $(<$state) && -n $(pbpaste | head -c 1) ]]; then
+      print -r -- $h > $state
+      pbpaste | $SSH "$GUEST_ENV wl-copy >/dev/null 2>&1" 2>/dev/null
+    fi
+    sleep 0.6
+  done
+}
+
+case "$1" in
+  on)
+    name=$2 known=$3; shift 3
+    running $name && exit
+    (
+      while true; do
+        if host=$("$@" 2>/dev/null) && [[ -n $host ]] &&
+           ssh -o UserKnownHostsFile=$known -o BatchMode=yes -o ConnectTimeout=5 jbakse@$host true 2>/dev/null; then
+          echo "$(date '+%F %T') connected to $host"
+          ${0:A} sync $host $known
+          echo "$(date '+%F %T') disconnected"
+        fi
+        sleep 5
+      done
+    ) >>${TMPDIR:-/tmp}/$name-clipboard.log 2>&1 &!
+    echo $! > $(pidfile $name)
+    ;;
+  off)
+    f=$(pidfile $2)
+    if running $2; then
+      pid=$(<$f); kids=($(pgrep -P $pid))
+      kill $pid; (( $#kids )) && kill $kids 2>/dev/null
+    fi
+    rm -f $f
+    ;;
+  status) running $2 && echo on || echo off ;;
+  sync) sync_with $2 $3 ;;
+  *)
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac

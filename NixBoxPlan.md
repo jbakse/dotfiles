@@ -1,321 +1,90 @@
-# NixBox plan
+# NixBox
 
-Turn the PC into a NixOS machine with the same setup as the Linux VM (Niri, Noctalia,
-the same shell and dev tools), configured from this repo. First with its own monitor and
-keyboard, then headless: streamed to the Mac as a full-screen space, with a shared
-clipboard and a shared folder, so switching to Linux feels like switching to the VM.
+The PC runs NixOS with the same desktop as the Linux VM (Niri, Noctalia, the same shell
+and dev tools), configured from `~/dotfiles/nixos`. It sits headless and is streamed to
+the Mac, where F13 switches between it and the Mac. Text copied on either side pastes on
+the other, and it shares a folder with the Mac.
 
-Status (2026-12-19): Phase 1 done; Phase 2 streaming works over Wi-Fi. NixOS installed on the Samsung, Niri running on
-the GTX 970 at 4K60 over DisplayPort on the HP, Wi-Fi working, Steam installed
-(Phase 2b config done, games not yet tested). Next: Phase 2, streaming.
+Status (2026-12-20): everything below works. What's left is under **Open items**.
+Keys: `KEYS.html`. Passwords: `NIXBOX_PASSWORDS.md` (untracked).
 
-## The PC
+## How it's built
 
-NZXT N7 Z490 board, Intel i5-10600K (6 cores, Intel UHD 630 built in but switched off
-in the BIOS), 32 GB RAM, NVIDIA GeForce GTX 970 (4 GB, 2014), Samsung 970 EVO Plus
-1 TB (NixOS), Realtek 2.5 Gb ethernet, Intel Wi-Fi 6 AX200 with Bluetooth. The second
-drive (Mushkin 1 TB) was wiped, for a Mac enclosure. Windows and an old Ubuntu were
-erased at install.
+**Hardware.** NZXT N7 Z490, Intel i5-10600K (its UHD 630 graphics switched off in the
+BIOS), 32 GB, NVIDIA GTX 970 (4 GB, 2014), Samsung 970 EVO Plus 1 TB (NixOS; no
+encryption, so it boots unattended), Realtek 2.5 Gb ethernet, Intel AX200 Wi-Fi and
+Bluetooth. The Mushkin 1 TB was wiped, for a Mac enclosure. On Wi-Fi for now.
 
-Lessons from the install:
-- **GTX 970 needs the legacy 580 driver** (`nvidiaPackages.legacy_580`, `open = false`):
-  NVIDIA's open driver needs a newer card, and 580 is the last series for Maxwell.
-- **Load the NVIDIA modules in the initrd.** Without that, the driver replaced the
-  boot-time framebuffer while Niri was starting, and Niri ran but drew nothing (a black
-  screen showing the console's "calling import-environment" warning).
-- **The HP's HDMI input is 4K30 only**; DisplayPort gives 4K60.
-- **Streaming encoder:** the GTX 970 does H.264 and HEVC but no AV1, and 4K60 is near
-  its limit. The CPU's UHD 630 (enable it in the BIOS) is the fallback encoder.
-- Passwords are in `NIXBOX_PASSWORDS.md` (untracked).
+**Config.** `nixos/flake.nix` has two machines: `linux` (the VM, aarch64) and `nixbox`
+(x86_64). Shared: `common.nix` (users, ssh, keyd), `desktop.nix` (Niri, Noctalia, theme,
+config files from `home/`), `dev.nix` (shell, tools, welcome message). nixbox only:
+`hosts/nixbox.nix` (drivers, virtual monitor, Samba, Wake-on-LAN), `streaming.nix`,
+`gaming.nix`. Packages not in nixpkgs: `pkgs/claude-desktop.nix`, `pkgs/calculon.nix`.
 
-## Decisions
+**From the Mac:** `nixbox start|stop|status|rebuild|run|ssh|reboot|clipboard|mount|smbpasswd`.
+`rebuild` copies `nixos/` to the box and builds there (the Mac can't build x86 Linux),
+then copies `~/.claude/skills` over. SwiftBar shows a nixbox row (in `bin/status`).
 
-- **Streaming:** Sunshine on the box, Moonlight on the Mac.
-- **GPU:** NVIDIA, so the proprietary driver (`hardware.nvidia`), NVENC for encoding,
-  and Niri's NVIDIA settings. Expect some tuning in Phase 1.
-- **Network:** Wi-Fi to start (NetworkManager, joined with `nmtui`). Cable the PC later,
-  then maybe the Mac. Streaming starts at a lower bitrate or 1440p until the PC is wired.
-- **Disks:** no encryption, so the box boots unattended.
-- **Name:** hostname `nixbox`; flake output `.#nixbox`.
-- **Shared folder:** shared from the box (Samba) and mounted on the Mac, so it is
-  there whenever the box is on.
-- **Displays:** the HP Z27s for initial setup; Moonlight on the LG HDR 4K later, so
-  stream at 3840x2160 with Niri at 2x.
+**Graphics.** The GTX 970 needs NVIDIA's legacy 580 driver (`open = false`), loaded in
+the initrd: loaded later, it took over the screen while Niri was starting and Niri drew
+nothing.
 
-## Goal, end state
+**No monitor.** The kernel is told a monitor is on the card's HDMI port and given an EDID
+(`hosts/nixbox-virtual-display.edid`: the HP's, with HDMI blocks added so the driver
+allows 4K60 and 1440p60). Niri runs it at 1440p, 1x (`output "HDMI-A-1"` in
+`home/niri/config.kdl`). A real monitor can be plugged in alongside.
 
-- The PC sits somewhere with no monitor, keyboard or mouse, on wired ethernet.
-- On the Mac, a full-screen window in its own Space *is* the Linux desktop: 4K at 60 fps,
-  Mac keyboard and mouse, sound.
-- Text copied on either side can be pasted on the other (as with the VM).
-- A folder shared over the network, mounted on both sides.
-- Started, stopped and checked from the SwiftBar status menu, like the VM.
-- Its whole system described by `~/dotfiles/nixos`, shared with the VM.
+**Streaming** (`streaming.nix`): Sunshine on the box, Moonlight on the Mac.
+- Sunshine is built with CUDA (for NVENC), so it compiles on the box after nixpkgs
+  updates (~15–30 min). It captures with KMS (Niri's portals can't serve remote desktop),
+  streams `HDMI-A-1` by name, and allows the web UI from `https://nixbox.local:47990`.
+- Moonlight's apps are defined in Nix: Desktop, and Steam Big Picture.
+- Pairing: enter Moonlight's PIN in the web UI's PIN tab, once. A second attempt fails
+  with 409 until `systemctl --user restart sunshine`.
+- Moonlight settings: Windowed, capture system shortcuts Always, then the green button for
+  its own full-screen Space.
+- 4K is limited by the GTX 970's encoder: ~55 fps with ~26 ms host processing (1440p:
+  locked 60 fps, ~8 ms).
 
-## Phase 0: prepare (now, before the PC arrives)
+**Switching** (`hammerspoon/init.lua`): F13 goes to the stream, or back to the last Mac
+window you were in. It never sends Moonlight's capture keys: Moonlight keeps its capture
+while another window has focus. After starting Moonlight, click in the stream once.
 
-1. **Installer USB.** Done: NixOS 26.05 minimal x86_64 written to the 124 GB stick
-   (ISO kept in `~/Downloads/nixos-minimal-26.05-x86_64.iso`).
-2. **Split the config into shared parts and one file per machine.** Done for the VM
-   (verified: the VM's system is identical before and after); `hosts/nixbox.nix` and the
-   flake entry are added once the PC's hardware is known:
-   ```
-   nixos/
-     flake.nix              two machines: linux (the VM, aarch64) and nixbox (x86_64)
-     common.nix             users, ssh, locale, nix settings: everything not tied to hardware
-     desktop.nix            unchanged
-     dev.nix                unchanged
-     hosts/vm.nix           VMware guest tools, /mnt/hgfs, DNS workaround, VM disks
-     hosts/nixbox.nix       the PC's drivers, disks, networking, streaming
-     hosts/nixbox-hardware.nix   generated by the installer
-   ```
-   The VM must rebuild with no change in behaviour after the split.
-3. **Claude Desktop on x86.** Done: `pkgs/claude-desktop.nix` picks the arm64 or amd64
-   `.deb` to match the machine.
-4. **Answer the open questions below.**
+**Keys** (`common.nix`, keyd, same in the VM): Cmd = app commands, Ctrl = terminal and
+moving between windows, Opt = words, Ctrl+Opt = Niri. Full chart: `KEYS.html`.
 
-## Phase 1: install with a monitor and keyboard
+**Clipboard and folder.** `bin/linux-clipboard` syncs text over ssh (`wl-paste --watch` /
+`wl-copy`) for both the VM and nixbox. Samba shares `~/shared` as `nixbox_shared` (home
+network only, user jbakse), shown in Finder's sidebar; `nixbox mount` mounts it.
 
-1. BIOS: turn off Secure Boot, turn on Wake-on-LAN if it's offered, set "restore on AC
-   power loss" to on (so it comes back after a power cut when headless).
-2. Boot the stick (the UEFI entry). At the `nixos@nixos` prompt: join Wi-Fi with
-   `nmtui` (or plug in ethernet), run `passwd` and `ip a`, and give Claude the address.
-3. Claude connects from the Mac (`ssh nixos@<address>`) and reports the hardware: CPU,
-   GPU, network, drives. **Nothing is written until the drive to wipe is confirmed.**
-4. Partition and format (EFI partition + root + swap, no encryption), then `nixos-generate-config` and copy its hardware file into the repo.
-5. `nixos-install --flake .#nixbox`, reboot, log in to Niri on the real monitor.
-6. Fix whatever the hardware needs (GPU driver, Wi-Fi, monitor scaling, sound).
-7. Done: `bin/nixbox` on the Mac: `nixbox status|rebuild|run|ssh|reboot|stop`.
-   Rebuilds work like the VM's: copy `nixos/` to the box over ssh and run
-   `nixos-rebuild switch` there (the Mac can't build x86 Linux).
+**Games** (`gaming.nix`): Steam with Proton, 32-bit graphics, gamescope. The GTX 970 means
+older or light games. Kernel anti-cheat games won't run; check ProtonDB.
 
-Done when: the box boots straight into the same desktop as the VM, and `nixbox rebuild`
-from the Mac applies config changes.
+## Decided, and tried and dropped
 
-## Phase 2: headless streaming to the Mac
+- Sunshine and Moonlight for streaming; NVIDIA driver; Samba shared from the box.
+- Cmd (not Ctrl) for copy/paste on Linux: Mac habits, and Ctrl+C stays "stop".
+  Copy/paste use Ctrl+Insert / Shift+Insert so terminals work too.
+- *Dropped:* a "Matched" Moonlight app that switched the screen's mode to the stream's
+  (Steam and Noctalia drew wrong afterwards). An HDMI dummy plug (the card never saw it).
+  Ctrl+arrows to leave the stream through Hammerspoon (never worked under Moonlight's
+  capture; F13 instead). F13 sending Moonlight's capture keys (they toggle, and got out of
+  step). Stylix with Home Manager, and a Quickshell glitch overlay (too much machinery).
+  Asking Niri for a switcher that stays open without holding Tab (keyd handles it).
 
-**Sunshine** (streaming server) on the box and **Moonlight** (client) on the Mac. Both
-are free and open source, Sunshine is packaged in NixOS (`services.sunshine`), and
-Moonlight can run full screen in its own Space on the Mac.
+## Open items
 
-Status (2026-12-19): streaming works over Wi-Fi. Config in `nixos/streaming.nix`.
-What it took:
-- **Sunshine built with CUDA** (`pkgs.sunshine.override { cudaSupport = true; }`); the
-  default build can't use NVENC. Compiles on the box (~15–30 min after nixpkgs updates).
-- **`capture = "kms"`.** Left to choose, Sunshine tries the desktop portal first, which
-  Niri's portals can't serve for remote desktop, and stalls without listening.
-- **`csrf_allowed_origins = "https://nixbox.local:47990"`**, or the web UI refuses
-  requests when opened from the Mac.
-- **Pairing:** enter Moonlight's PIN in the web UI (PIN tab); the API needs a pairing
-  ID only the web UI has. Keep to one pairing attempt: a second one from the same Mac
-  fails with "a pairing session with this uniqueid already exists" (409) until
-  Sunshine restarts (`systemctl --user restart sunshine`).
-- Web UI login is in `NIXBOX_PASSWORDS.md`.
-
-**Moonlight app list: done, defined in Nix** (`services.sunshine.applications` in
-`nixos/streaming.nix`; so apps can't be edited in the web UI):
-- **Desktop:** the screen stays as it is (4K); Sunshine scales to Moonlight's resolution.
-- **Matched: tried and dropped.** It switched the screen's mode and scale to the stream's
-  (`niri msg output … mode/scale`) and back, but Steam (X11, via xwayland-satellite) and
-  Noctalia drew clipped and stale after the switch, and the switch back only ran when
-  the app was quit in Moonlight, not on disconnect. Instead: pick the dummy plug's mode
-  once in the Niri config to match how the box is usually streamed.
-- The Desktop tile has its own picture, drawn with ImageMagick in `streaming.nix`.
-- **Steam Big Picture:** opens Big Picture (full screen, by a Niri window rule) and closes
-  it when the stream ends.
-
-**4K is limited by the GTX 970's encoder, not the network:** 4K streams at ~55 fps with
-~26 ms host processing (over the 16.7 ms frame budget). 1440p: locked 60 fps, ~8 ms host
-processing, ~16 ms added in total over Wi-Fi with frame pacing off. Options for 4K60:
-turn off `nvenc_twopass`, try H.264, encode on the CPU's Intel UHD 630 (enable it in the
-BIOS), or a newer GPU (any RTX card).
-
-### Later: 4K for work (decided 2026-12-19: try 1, maybe 2)
-
-1. **Faster encoder settings (try first, ~10 minutes).** In `streaming.nix`'s Sunshine
-   settings: `nvenc_preset = 1` (fastest), `nvenc_twopass = "disabled"`, and if still
-   short of 60 fps, H.264 instead of HEVC (Moonlight's codec setting). Raise the bitrate
-   to make up for the lower quality per bit. Test at 4K with the stats overlay (host
-   processing time needs to be under 16.7 ms). Do it together with the 4K work setup
-   (Niri at `3840x2160@59.997`, scale 1.5; see the `output "HDMI-A-1"` block).
-2. **Maybe: the CPU's Intel UHD 630 (Quick Sync).** Enable the iGPU in the BIOS and
-   have Sunshine encode with VA-API. It can do 4K60 HEVC, but capturing from the NVIDIA
-   card and encoding on Intel is fiddly on Linux.
-3. **Not now: a newer GPU.** Any RTX 20-series or later, Intel Arc, or recent AMD card
-   encodes 4K60 easily (RTX 40-series and Arc also do AV1).
-
-- **Encoding.** 4K60 needs the GPU's hardware video encoder: NVENC on NVIDIA,
-  VA-API on AMD and Intel. The GPU decides how well this works.
-- **Capture under Niri.** Sunshine's KMS capture reads the screen straight from the
-  GPU and works with any compositor (it needs `capSysAdmin`). Input arrives through a
-  virtual keyboard and mouse (uinput), so Mac keys and mouse work in Linux.
-- **No monitor: done in software.** The kernel is told a monitor is on the card's HDMI
-  port (`hardware.display.outputs."HDMI-A-1"`, `video=HDMI-A-1:e`) and given an EDID
-  (`hosts/nixbox-virtual-display.edid`: the HP's, renamed "nixbox virt", with HDMI and
-  HDMI Forum blocks added so the driver allows 4K60 and 1440p60 over HDMI). NVIDIA's
-  driver honours it. A 4K60 HDMI dummy plug was tried first: it works on the Mac, but
-  the GTX 970's HDMI port never detected it, even after a cold start.
-- **Its mode:** 1440p at 1x (Niri `output "HDMI-A-1"` in `home/niri/config.kdl`), and
-  Sunshine streams it by name (`output_name = "HDMI-A-1"`), so a real monitor can be
-  plugged in alongside. Later: a second setup at 4K/1.5x for work (switching mode and
-  scale live misbehaved, see Matched; it likely needs a log-out or reboot to switch).
-- *(Original note)* With nothing plugged in, the GPU may not drive a display at all.
-  Simplest fix: a 4K60-capable HDMI or DisplayPort dummy plug (about $10). Software
-  alternatives (a virtual display in the kernel or the compositor) are possible but
-  fiddlier; try them only if we want to avoid the plug.
-- **Resolution.** Moonlight runs on the LG HDR 4K: stream 3840x2160 with Niri at
-  2x, as in the VM. The dummy plug must offer 3840x2160 at 60 Hz.
-- **Network.** Both machines wired, ideally on the same switch. 4K60 HEVC or AV1 is
-  roughly 50–150 Mbps; Wi-Fi on either end is the most likely source of stutter.
-- **Mac keys.** The VM gets its Mac feel from Fusion turning Cmd+C/V into Ctrl+C/V;
-  Moonlight doesn't, so the box needs a key remapper (keyd, configured in Nix) to do the
-  same. Also decide which Mac shortcuts (Cmd-Tab, Mission Control swipes) Moonlight
-  should pass through or leave to macOS.
-
-Done when: the box runs with no monitor (dummy plug in), and Moonlight on the Mac shows
-the desktop full screen at 4K60 with sound, keyboard and mouse.
-
-## Phase 2b: Steam and Proton
-
-Config done early (`nixos/gaming.nix`): Steam, Proton, gamescope and 32-bit graphics
-are installed. Not yet done: testing games, and the Sunshine entry for Big Picture.
-The GTX 970 means older or light games at 1080p; plan on low settings for new ones.
-
-Steam with Proton (Valve's Windows compatibility layer, built into Steam) runs most
-Windows games. NVIDIA plus Sunshine and Moonlight, which were built for game
-streaming, make the box a good fit; controllers plugged into the Mac work through
-Moonlight.
-
-- **Config:** a new `nixos/gaming.nix`, imported only by nixbox (not the VM):
-  `programs.steam.enable`, 32-bit graphics (`hardware.graphics.enable32Bit`), and
-  `programs.gamescope` for resolution and frame pacing. Roughly 5–10 lines.
-- **Disk:** Steam and its runtime 1–2 GB, about 1 GB per Proton version, games
-  10–150 GB each plus shader caches. Put the Steam library on the big drive.
-- **Under Niri:** Steam is an X11 app (runs through xwayland-satellite). Run games
-  full screen or inside gamescope so they get the mouse and keyboard to themselves.
-- **Won't work:** games with kernel-level anti-cheat (Valorant, Fortnite, some others).
-  Check games on [ProtonDB](https://www.protondb.com) before buying.
-- **Streaming:** a Sunshine app entry that starts Steam Big Picture, so Moonlight can
-  launch it directly.
-
-Done when: a Steam game installs, runs through Proton, and plays over Moonlight.
-
-## Keyboard and switching plan (proposed, 2026-12-19)
-
-Goal: the box is one full-screen Space on the Mac. While it's in front, every key goes to
-Linux, except Ctrl+←/→, which switch Mac Spaces and hand the keyboard back to the Mac;
-moving back into the box's Space hands it to Linux again. In Linux, copy/paste and text
-navigation work as on the Mac, the same on nixbox and in the VM.
-
-### A. Mac side: Moonlight as its own Space
-
-- Moonlight settings: **Fullscreen**, **Capture system keyboard shortcuts: Always** (so
-  Cmd+Tab, Cmd+Space, Cmd+arrows reach Linux), **Optimize mouse for remote desktop** on
-  (an absolute pointer; Ctrl+Opt+Shift+M switches to game mode).
-- Check that full screen gets its own Space. If not, use Borderless windowed plus
-  macOS's own full screen (green button / Ctrl+Cmd+F).
-- The catch: with keys captured, Ctrl+←/→ go to Linux too. Ways out, cheapest first:
-  1. **Gestures** (trackpad swipe, Magic Mouse) switch Spaces regardless of capture.
-  2. **Ctrl+Opt+Shift+Z** (Moonlight's release), then Ctrl+←/→.
-  3. **A small Mac helper** (Hammerspoon, or Karabiner-Elements): while Moonlight is in
-     front, Ctrl+←/→ sends Moonlight its release chord, then switches Space; when
-     Moonlight comes back to the front, it recaptures. Costs: one more app with input
-     permission (Hammerspoon: System & App Protection Override; Karabiner: a driver).
-     Unknown until tested: whether the helper sees keys before Moonlight's grab does.
-- First, test (1) and (2), and whether Moonlight recaptures by itself when you return to
-  its Space. Only build (3) if needed.
-
-### B. Linux side: one Mac-like key scheme
-
-Roles, as on the Mac:
-- **Cmd = app commands and Mac text navigation.** Copy, paste, undo, save, find, tabs;
-  Cmd+←/→ line start/end, Cmd+↑/↓ top/bottom.
-- **Ctrl = Ctrl.** Terminal interrupt (Ctrl+C), readline keys. This is how Terminal on
-  the Mac already works, and it removes the VM's Alacritty workaround (Ctrl+C copies,
-  Ctrl+Shift+C interrupts).
-- **Opt = words.** Opt+←/→ word left/right, Opt+Backspace delete word.
-- **Ctrl+Opt = Niri** (window management), like Rectangle-style tools on the Mac. Cmd
-  can't stay Niri's key once it belongs to apps: they collide on T, F, W, R, D, O, L,
-  H, Q and all the arrows. Ctrl+arrows are free in Linux, left for Mac Spaces.
-
-Why Cmd for copy/paste, not Ctrl: Mac muscle memory, the VM already does it, and with
-Ctrl left as Ctrl the terminal behaves like the Mac's (Cmd+C copies, Ctrl+C interrupts).
-
-How: **keyd**, a key remapper that works below the compositor (any app, Moonlight or a
-real keyboard), configured in Nix (`services.keyd`):
-- Cmd layer: acts as Ctrl (so Cmd+Z/S/A/F/T/W/N/L/R/P/O/Q/+/- are the app's Ctrl
-  shortcuts), except:
-  - Cmd+C / V / X → Ctrl+Insert / Shift+Insert / Shift+Delete: copy, paste, cut in
-    GUI apps *and* terminals, without sending the terminal a Ctrl+C.
-  - Cmd+←/→ → Home/End; Cmd+↑/↓ → Ctrl+Home/End (with Shift: select);
-    Cmd+Backspace → delete to line start.
-  - Cmd+Space → launcher; Cmd+Tab → recent windows.
-- Opt layer: ←/→ → Ctrl+←/→; Backspace → Ctrl+Backspace. Other Opt combos pass through.
-- Ctrl+Opt → Super, so Niri's config keeps `Mod` as is. Niri binds that use Mod+Ctrl
-  (move column/window) can't work (Ctrl is already in the chord): move them to
-  Mod+Shift (the box has one screen, so the monitor binds there can go). Avoid
-  Mod+Shift+Q/Z/X/S/M/V/D: Ctrl+Opt+Shift+letter is Moonlight's own prefix.
-- Terminal: Alacritty binds Ctrl+Insert/Shift+Insert to the clipboard and drops the
-  Ctrl+C hack; zsh binds Home/End, Ctrl+←/→ and Ctrl+Backspace.
-- Same scheme in the VM: keyd in `common.nix`, and turn off Fusion's Cmd mappings (keep
-  its Ungrab/Fullscreen keys). On the box with a PC keyboard, the Windows key is Cmd.
-
-Known trade-offs:
-- Cmd+letter becomes Ctrl+letter everywhere, terminal included: there Cmd+Z suspends
-  the running program, Cmd+W deletes a word, Cmd+A jumps to line start. Copy/paste are
-  the exception (Insert-based). App-aware remapping (Toshy) could fix terminals but is
-  heavy and its Niri support is uncertain; revisit only if this bites.
-- A few apps ignore Ctrl+Insert/Shift+Insert; fall back to Cmd→Ctrl+C/V for them.
-
-Rejected: Ctrl-based copy/paste on Linux (fights Mac habits and the VM); swapping Cmd
-and Ctrl outright (breaks terminal Ctrl+C and Niri's keys).
-
-### Order
-
-1. You: the Moonlight tests in A (10 minutes, no installs).
-2. keyd and the Niri rebinding on nixbox; Alacritty, zsh, welcome messages; test list:
-   copy/paste in Firefox, VS Code, Alacritty, Nautilus; line/word navigation and
-   selection in each; Niri moves; Ctrl+C in a terminal still interrupts.
-3. The Mac helper (A.3), if gestures or the two-step release aren't good enough.
-4. The same scheme in the VM; Fusion's Cmd mappings off. Done 2026-12-20 (VM rebuilt
-   with keyd; Fusion's "Profile" mappings 0-6 and 9 off, old prefs backed up as
-   `preferences.before-keyd-2026-12-20`). **To test later, in the VM:** Cmd+C/V/X/A in
-   Alacritty and Firefox; Opt+arrows by word, Cmd+arrows to line ends; the Ctrl+Opt window
-   keys, Ctrl+Opt+Up overview, Ctrl+Opt+Down tabs; key repeat (375 ms, 11/s); whether
-   Cmd+Tab, Cmd+Space and Ctrl+arrows still go to the Mac; Ctrl+Cmd still releases, and
-   Ctrl+Cmd+F is Fusion's full screen. The Fusion change isn't in git (setup.zsh could do it).
-
-## Phase 3: make it feel like the VM
-
-Status 2026-12-20: clipboard, shared folder, start/stop, SwiftBar row and skills done.
-Left for you: set the Samba password once (`nixbox smbpasswd`, in a real terminal); for
-Wake-on-LAN, plug in ethernet and switch wake-on-LAN on in the BIOS (often "Power On By
-PCI-E", with "ErP" off), then try `nixbox stop` and `nixbox start`.
-
-- **Clipboard.** Moonlight doesn't sync the clipboard. Reuse `bin/linux-vm-clipboard` (now `bin/linux-clipboard`)
-  (it already syncs text over ssh using `wl-paste --watch` / `wl-copy`), changed to
-  take any host, so it works for both the VM and the box.
-- **Shared folder.** The box shares a folder with Samba (`services.samba`, only on
-  the home network, signed in as jbakse); the Mac mounts it in Finder
-  (`smb://nixbox.local/shared`), auto-mounted by `nixbox start`. Available whenever
-  the box is on.
-- **Start and stop from the Mac.** Wake-on-LAN to start (`nixbox start`), clean
-  shutdown over ssh to stop, `status` from ping or ssh; then a SwiftBar row like the VM's.
-- **Claude skills.** The VM links `~/.claude/skills` from a Fusion share; on the box,
-  point it at the shared folder or the repo instead.
-
-## Risks and unknowns
-
-- **NVIDIA.** Works with Niri and Sunshine, but needs the proprietary driver and extra
-  settings; AMD or Intel graphics are simpler.
-- **Latency.** Fine for desktop work and coding over wired ethernet; noticeable for
-  fast games, and with Wi-Fi.
-- **Keyboard capture.** Some Mac shortcuts may always go to macOS while Moonlight is
-  in front; we'll find out which and pick Linux bindings around them.
-- **x86 vs ARM.** A few packages differ between the VM and the box (Claude Desktop
-  for one). Most of the config is the same.
-
-## Open questions
-
-1. **Power:** always on, or started from the Mac when needed? Decide after using it
-   for a while. Wake-on-LAN needs the PC on ethernet.
+1. Change the login password (`changeme`; only asked for by sudo): `passwd` on the box.
+2. Wake-on-LAN: plug in ethernet, switch it on in the BIOS (often "Power On By PCI-E",
+   with "ErP" off), then try `nixbox stop` and `nixbox start`.
+3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
+   prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
+   Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
+   overview and tabs; key repeat; Cmd+Tab, Cmd+Space and Ctrl+arrows still going to the
+   Mac; Ctrl+Cmd releasing; Ctrl+Cmd+F as Fusion's full screen.
+4. Steam: install a game, run it through Proton, play it over Moonlight.
+5. 4K for work: first `nvenc_preset = 1` and `nvenc_twopass = "disabled"` (and maybe
+   H.264 and a higher bitrate), with Niri at `3840x2160@59.997`, scale 1.5. Then maybe the
+   Intel UHD 630 for encoding (BIOS, VA-API; fiddly). A newer GPU (any RTX) fixes it
+   outright.
+6. Power: always on, or started from the Mac when needed? Decide after living with it.

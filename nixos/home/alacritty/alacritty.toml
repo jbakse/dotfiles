@@ -1,4 +1,4 @@
-# Alacritty terminal. Colours are Catppuccin Mocha, matching Niri, Fuzzel and Mako.
+# Alacritty terminal. Colours are Catppuccin Mocha, like the rest of the desktop.
 
 [window]
 padding = { x = 14, y = 12 }

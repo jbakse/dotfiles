@@ -42,34 +42,10 @@ for _ in range(3):
 EOF
 }
 
-CLIP_PID=${TMPDIR:-/tmp}/nixbox-clipboard.pid
-CLIP_LOG=${TMPDIR:-/tmp}/nixbox-clipboard.log
-clip_running() { [[ -f $CLIP_PID ]] && kill -0 $(<$CLIP_PID) 2>/dev/null; }
-
-# run the clipboard sync in the background until `clipboard off`: wait for the box to
-# answer, sync, and when the connection drops (Mac sleep, box restart) wait and reconnect
-clip_on() {
-  clip_running && return
-  (
-    while true; do
-      if ssh $SSH_OPTS -o BatchMode=yes jbakse@$HOST true 2>/dev/null; then
-        echo "$(date '+%F %T') connected to $HOST"
-        $BIN/linux-clipboard $HOST $KNOWN
-        echo "$(date '+%F %T') disconnected"
-      fi
-      sleep 5
-    done
-  ) >>$CLIP_LOG 2>&1 &!
-  echo $! > $CLIP_PID
-}
-
-clip_off() {
-  clip_running || { rm -f $CLIP_PID; return; }
-  local pid=$(<$CLIP_PID) kids
-  kids=($(pgrep -P $pid))
-  kill $pid; (( $#kids )) && kill $kids 2>/dev/null
-  rm -f $CLIP_PID
-}
+# clipboard sharing: bin/linux-clipboard runs it in the background
+clip_on() { $BIN/linux-clipboard on nixbox $KNOWN echo $HOST; }
+clip_off() { $BIN/linux-clipboard off nixbox; }
+clip_running() { [[ $($BIN/linux-clipboard status nixbox) == on ]]; }
 
 # Finder mounts it as /Volumes/nixbox_shared; the first time it asks for the Samba password
 # (set on the box with `sudo smbpasswd -a jbakse`) and can keep it in the keychain

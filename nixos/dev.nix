@@ -94,13 +94,12 @@ in
       echo
       echo -e " \033[1;36mkeys\033[0m (Mac-like, same on nixbox and the VM; full chart: ~/dotfiles/KEYS.html on the Mac)"
       echo -e " \033[33mCmd+C / Cmd+V\033[0m  copy / paste (terminal too)    \033[33mCtrl+C\033[0m  stop the running program"
-      echo -e " \033[33mCmd+Left/Right\033[0m line start / end              \033[33mOpt+Left/Right\033[0m  word left / right"
-      echo -e " \033[33mCmd+Space\033[0m      launcher                       \033[33mCmd+Tab\033[0m  recent windows (Cmd+\` same app)"
-      echo -e " \033[33mCtrl+Left/Right\033[0m next window                  \033[33mCtrl+Up/Down\033[0m  tabs, then next workspace (+Shift moves)"
-      echo -e " \033[33mCmd+W / Cmd+Q\033[0m  close this terminal           \033[33mCtrl+Opt+Q\033[0m  close any window"
-      echo -e " \033[33mCtrl+[ / Ctrl+]\033[0m pull window into the next column (tabs) / push out"
-      echo -e " \033[33mCmd+Shift+3/4/5\033[0m screenshot screen / area / window    \033[33mCtrl+Cmd+F\033[0m  full screen"
-      echo -e " \033[33mctrl-r\033[0m         fuzzy search command history   \033[33mctrl-t\033[0m  fuzzy find files"
+      echo -e " \033[33mCmd+Space\033[0m      launcher                       \033[33mCmd+Tab\033[0m  recent windows"
+      echo -e " \033[33mOpt+Left/Right\033[0m word left / right              \033[33mCmd+Left/Right\033[0m  line start / end"
+      echo -e " \033[33mCtrl+arrows\033[0m    next window / workspace or tab (+Shift moves the window)"
+      echo -e " \033[33mCtrl+Opt+key\033[0m  Niri: T terminal, Q close, R width, F maximize, Up overview, Down tabs"
+      echo -e " \033[33mCtrl+Opt+drag\033[0m  move a window (right-drag resizes)     \033[33mCtrl+Opt+Shift+/\033[0m  all Niri keys"
+      echo -e " \033[33mctrl-r\033[0m / \033[33mctrl-t\033[0m  fuzzy search history / files"
       echo
       echo -e " \033[1;36maliases\033[0m"
       echo -e " \033[33mls\033[0m             eza with details and git status"
@@ -118,20 +117,8 @@ in
       echo -e " \033[33mcode\033[0m           VS Code"
       echo -e " \033[33mgh\033[0m             GitHub CLI"
       echo -e " \033[33mnode\033[0m / \033[33mpnpm\033[0m    Node 24"
+      echo -e " \033[33mcalculon\033[0m       notepad calculator with units (also in the launcher)"
       echo -e " \033[33mnethack\033[0m        the classic dungeon game"
-      echo
-      echo -e " \033[1;36mniri\033[0m (Ctrl+Opt; add Shift to move instead of focus)"
-      echo -e " \033[33mCtrl+Opt+Up\033[0m        overview (like Mission Control)   \033[33mCtrl+Opt+Down\033[0m  column as tabs, or not"
-      echo -e " \033[33mCtrl+Opt+drag\033[0m      move window (right-drag resizes)"
-      echo -e " \033[33mCtrl+Opt+Left/Right\033[0m focus column (+Shift moves it)   \033[33mCtrl+Opt+J/K\033[0m  window down / up"
-      echo -e " \033[33mCtrl+Opt+T\033[0m         terminal"
-      echo -e " \033[33mCtrl+Opt+Q\033[0m         close window"
-      echo -e " \033[33mCtrl+Opt+R\033[0m         cycle column width     \033[33mCtrl+Opt+F\033[0m  maximize column"
-      echo -e " \033[33mCtrl+Opt+Shift+F\033[0m   fullscreen             \033[33mCtrl+Opt+G\033[0m  windowed fullscreen"
-      echo -e " \033[33mCtrl+Opt+C\033[0m         center column          \033[33mCtrl+Opt+V\033[0m  float / unfloat"
-      echo -e " \033[33mCtrl+Opt+1-9\033[0m       workspace 1-9 (+Shift moves the column there)"
-      echo -e " \033[33mCtrl+Opt+Shift+Backspace\033[0m lock    \033[33mCtrl+Opt+Shift+Esc\033[0m session menu"
-      echo -e " \033[33mCtrl+Opt+Shift+/\033[0m   all shortcuts (shown as Super+...)"
       echo
     ''
     + (
