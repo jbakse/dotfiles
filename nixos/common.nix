@@ -152,8 +152,9 @@ in
             }
           ]
         )
-        # Ctrl+Opt+Up: the overview, like Mission Control (Ctrl+Up on the Mac)
-        // { up = "M-o"; };
+        # Ctrl+Opt+Up: the overview, like Mission Control (Ctrl+Up on the Mac);
+        # Ctrl+Opt+Down: show the column's windows as tabs, or not (Niri's Mod+W)
+        // { up = "M-o"; down = "M-w"; };
       };
     };
   };

@@ -14,6 +14,11 @@ bindings = [
   { key = "Insert", mods = "Control", action = "Copy" },
   { key = "Insert", mods = "Shift", action = "Paste" },
   { key = "Home", mods = "Shift", chars = "\u0015" },
+  # Cmd+W / Cmd+Q close the terminal, as on the Mac (they arrive as Ctrl+W / Ctrl+Q, so a
+  # real Ctrl+W no longer deletes a word: Opt+Backspace does that). Each Alacritty is its
+  # own process, so Quit closes just this window, without asking, even with vim open.
+  { key = "W", mods = "Control", action = "Quit" },
+  { key = "Q", mods = "Control", action = "Quit" },
   # Shift+Return: new line in Claude Code (sends Esc+Return, what /terminal-setup sets up elsewhere)
   { key = "Return", mods = "Shift", chars = "\u001b\r" },
 ]

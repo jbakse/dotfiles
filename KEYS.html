@@ -125,6 +125,7 @@
       <tr><td>Move the window itself</td><td>(drag the title bar)</td><td><kbd class="ctrl">⌃⇧</kbd><span class="plus">+</span>arrows (↑/↓ go up and down the column, then into the next workspace), or <kbd class="niri">⌃⌥</kbd>+drag anywhere (apps have no title bars)</td></tr>
       <tr><td>Resize with the mouse</td><td>drag an edge</td><td><kbd class="niri">⌃⌥</kbd>+right-drag</td></tr>
       <tr><td>Overview of everything</td><td><kbd class="ctrl">⌃↑</kbd> Mission Control</td><td><kbd class="niri">⌃⌥↑</kbd> Niri overview (or <kbd class="niri">⌃⌥O</kbd>)</td></tr>
+      <tr><td>Column as tabs</td><td>—</td><td><kbd class="niri">⌃⌥↓</kbd> toggles (or <kbd class="niri">⌃⌥W</kbd>)</td></tr>
       <tr><td>Width ⅓ / ½ / ⅔, maximize</td><td>(drag)</td><td><kbd class="niri">⌃⌥R</kbd> cycle, <kbd class="niri">⌃⌥F</kbd> maximize</td></tr>
       <tr><td>Full screen</td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd></td><td><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd> or <kbd class="niri">⌃⌥⇧F</kbd> (<kbd class="niri">⌃⌥G</kbd> keeps the window's own size)</td></tr>
       <tr><td>Screenshot: screen / area / window</td><td><kbd class="cmd">⇧⌘3</kbd> <kbd class="cmd">⇧⌘4</kbd> <kbd class="cmd">⇧⌘5</kbd> (options)</td><td><kbd class="cmd">⇧⌘3</kbd> <kbd class="cmd">⇧⌘4</kbd> <kbd class="cmd">⇧⌘5</kbd> (focused window); saved to ~/Pictures/Screenshots</td></tr>
@@ -165,8 +166,9 @@
       </ul></div>
     <div class="card"><h3>The VM (VMware Fusion)</h3>
       <ul>
-        <li>Same scheme once its rebuild and the Fusion change are done <span class="tag">pending</span></li>
+        <li>Same scheme as nixbox: keyd does the work there too; Fusion's own Cmd→Ctrl mappings are off.</li>
         <li><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘</kbd> release keyboard and mouse to the Mac</li>
+        <li><kbd class="ctrl">⌃</kbd><kbd class="cmd">⌘F</kbd> is Fusion's full screen here (not Linux's), and Mac shortcuts such as <kbd class="cmd">⌘Tab</kbd>, <kbd class="cmd">⌘Space</kbd> and <kbd class="ctrl">⌃</kbd>arrows should still go to the Mac (Fusion passes Mac shortcuts through): the VM is a window, not a stream.</li>
       </ul></div>
     <div class="card warn"><h3>Known rough edges</h3>
       <ul>

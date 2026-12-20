@@ -23,6 +23,11 @@ input {
 
         // Enable numlock on startup, omitting this setting disables it.
         numlock
+
+        // Key repeat like the Mac's defaults: repeat after 375 ms, 11 a second
+        // (Niri's own defaults are 600 ms and 25 a second)
+        repeat-delay 375
+        repeat-rate 11
     }
 
     // Next sections include libinput settings.
