@@ -135,15 +135,15 @@ particular aren't a fair comparison between Linux (libaio) and macOS (posixaio, 
   <tr><td>Sequential read (1 MB blocks)</td><td class="price">3,340</td><td class="price">~1,000</td><td class="price">3,320</td><td class="price">~110</td></tr>
   <tr><td>Sequential write (1 MB blocks)</td><td class="price">3,150</td><td class="price">~600</td><td class="price">2,000</td><td class="price">~110</td></tr>
   <tr><td>Random read, 4 KB, many at once (QD32)</td><td class="price">1,770</td><td class="price">~230</td><td class="price">640</td><td class="price">~0</td></tr>
-  <tr><td>Random write, 4 KB, many at once (QD32)</td><td class="unknown">—</td><td class="price">~300</td><td class="unknown">—</td><td class="price">~0</td></tr>
-  <tr><td>Random read, 4 KB, one at a time (QD1)</td><td class="price">86</td><td class="unknown">—</td><td class="price">54</td><td class="unknown">—</td></tr>
-  <tr><td>Random write, 4 KB, one at a time (QD1)</td><td class="price">263</td><td class="unknown">—</td><td class="price">33</td><td class="unknown">—</td></tr>
+  <tr><td>Random write, 4 KB, many at once (QD32)</td><td class="price">~950</td><td class="price">~300</td><td class="price">~110</td><td class="price">~0</td></tr>
+  <tr><td>Random read, 4 KB, one at a time (QD1)</td><td class="price">86</td><td class="price">~34</td><td class="price">54</td><td class="price">~0.3</td></tr>
+  <tr><td>Random write, 4 KB, one at a time (QD1)</td><td class="price">263</td><td class="price">~320</td><td class="price">33</td><td class="price">~0.2</td></tr>
 </table>
 <ul class="note">
   <li>Mushkin: write is sustained over a minute; its very first burst on the blank drive was slow (~50 MB/s). An earlier
     1,750 MB/s read was of never-written space, which a drive answers without reading anything; ~1,000 is the real figure.</li>
   <li>Seagate: a portable spinning hard drive, fine for big files and backups, very slow for many small ones.</li>
-  <li>— = not measured.</li>
+  <li>Seagate one-at-a-time: ~84 reads and ~58 writes a second, the speed of a spinning disk's head moving.</li>
 </ul>
 <p class="note">For the plan to move the Mushkin into the Mac mini's hub: the hub's NVMe slot will cap it at the hub's link speed.
 At 10 Gb/s USB that's ~900–1,000 MB/s, about what the Mushkin manages anyway, so it should run near full speed:
