@@ -1,0 +1,324 @@
+#!/usr/bin/python3
+"""status: a small dashboard for things dotfiles manages.
+
+  status                 table in the terminal
+  status --line          one line, for the .zshrc welcome message
+  status --swiftbar      menu bar output for SwiftBar (swiftbar/status.1m.sh)
+  status record NAME ok|warn|fail "summary" [--log PATH]
+                         called by jobs when they finish
+
+How it works: jobs record their result in ~/.local/state/status/NAME.json.
+Each monitored job has an expected interval; if its last success is older than
+that, it shows as stale even if nothing reported a failure (a job that silently
+stops running never reports anything). Other checks run live.
+To add a monitor: add an entry to JOBS (and call `status record` from the job),
+or add a function to LIVE_CHECKS.
+
+Levels: ok, warn, fail, and off (deliberately switched off; neutral, not a problem).
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+STATE = os.path.expanduser("~/.local/state/status")
+HOME = os.path.expanduser("~")
+UID = os.getuid()
+
+# Jobs that report in. max_age in hours: older than this counts as stale.
+JOBS = [
+    {
+        "name": "photos-export",
+        "label": "Photos export",
+        "max_age": 2 * 24,  # nightly, plus a day of slack
+        "log": f"{HOME}/Library/Logs/photos-export.log",
+        "launchd": "com.jbakse.photos-export",
+    },
+    {
+        "name": "kopia",
+        "label": "Kopia → B2",
+        "max_age": 26,  # nightly
+        "log": f"{HOME}/Library/Logs/kopia-nightly.log",
+        "launchd": "com.jbakse.kopia-nightly",
+    },
+]
+
+SEVERITY = {"off": 0, "ok": 0, "warn": 1, "fail": 2}
+
+
+def item(level, label, summary, when="", log=None, actions=(), kind="check"):
+    return {"level": level, "label": label, "summary": summary, "when": when,
+            "log": log, "actions": list(actions), "kind": kind}
+
+
+def ago(t):
+    if not t:
+        return "never"
+    s = time.time() - t
+    if s < 60:
+        return "just now"
+    if s < 3600:
+        return f"{int(s // 60)}m ago"
+    if s < 48 * 3600:
+        return f"{int(s // 3600)}h ago"
+    return f"{int(s // 86400)}d ago"
+
+
+def launchd_loaded(label):
+    r = subprocess.run(["launchctl", "print", f"gui/{UID}/{label}"],
+                       capture_output=True, text=True)
+    return r.returncode == 0, "state = running" in r.stdout
+
+
+def kickstart(label):
+    return ("Run now", ["/bin/launchctl", "kickstart", f"gui/{UID}/{label}"])
+
+
+def short(name, n=38):
+    name = name.replace("Screen Recording ", "")
+    return name if len(name) <= n else name[: n - 1] + "…"
+
+
+# ---------- live checks: each returns an item() ----------
+
+def check_new_data():
+    if os.path.isdir("/Volumes/New_Data"):
+        free = shutil.disk_usage("/Volumes/New_Data").free / 1e9
+        return item("ok", "New_Data", f"mounted, {free:,.0f} GB free")
+    return item("warn", "New_Data", "not mounted (photos export and Kopia skip)")
+
+
+def check_internal_disk():
+    free = shutil.disk_usage("/System/Volumes/Data").free / 1e9
+    level = "fail" if free < 5 else "warn" if free < 15 else "ok"
+    return item(level, "Internal disk", f"{free:,.0f} GB free")
+
+
+def check_screenshot_watch():
+    """bin/screenshot-watch / screenshot-sweep: on/off, encoding progress, last activity."""
+    label = "com.jbakse.screenshot-sweep"
+    st = os.path.join(HOME, ".local/state/screenshot-sweep")
+    log = os.path.join(HOME, "Library/Logs/screenshot-sweep.log")
+    loaded, _ = launchd_loaded(label)
+    toggle = ("Turn off" if loaded else "Turn on",
+              [f"{HOME}/dotfiles/bin/screenshot-watch", "off" if loaded else "on"])
+    actions = [toggle] + ([("Sweep now", kickstart(label)[1])] if loaded else [])
+
+    problems = []
+    try:
+        failed = [f for f in os.listdir(os.path.join(st, "failed")) if not f.startswith(".")]
+    except OSError:
+        failed = []
+    if failed:
+        problems.append(f"{len(failed)} failed")
+
+    # currently encoding? (screenshot-sweep writes these while ffmpeg runs)
+    try:
+        with open(os.path.join(st, "current")) as f:
+            name, total = f.read().split("\n")[:2]
+        us = 0
+        try:
+            for line in open(os.path.join(st, "progress")):
+                if line.startswith("out_time_us=") and line.strip().split("=")[1].isdigit():
+                    us = int(line.strip().split("=")[1])
+        except OSError:
+            pass
+        pct = int(us / 1e6 * 100 / float(total)) if float(total or 0) > 0 else 0
+        try:
+            p = open(os.path.join(st, "pass")).read().strip()
+        except OSError:
+            p = ""
+        summary = f"encoding {short(name)}  {min(pct, 100)}%" + (f" (pass {p})" if p else "")
+        return item("ok", "Screenshot watch", summary, "working now", log, actions)
+    except (OSError, ValueError):
+        pass
+
+    # last thing it did, from the log
+    last = ""
+    try:
+        with open(log, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4000))
+            lines = [l for l in f.read().decode("utf-8", "replace").splitlines() if l[:2] == "20"]
+        if lines:
+            day, tm, event, *rest = lines[-1].split(" ", 3)
+            t = datetime.strptime(f"{day} {tm}", "%Y-%m-%d %H:%M:%S").timestamp()
+            name = rest[0].split("  ")[0] if rest else ""
+            last = f"last: {event} {short(name, 30)} ({ago(t)})"
+    except (OSError, ValueError):
+        pass
+
+    if not loaded:
+        return item("off", "Screenshot watch", "off" + (f"; {', '.join(problems)}" if problems else ""),
+                    log=log, actions=actions)
+
+    # it runs every 10 minutes; a much older last run means launchd isn't running it
+    try:
+        t, code = open(os.path.join(st, "last-run")).read().split()
+        t, code = float(t), int(code)
+        if code != 0:
+            problems.append(f"last sweep exited {code}")
+        if time.time() - t > 30 * 60:
+            problems.append(f"hasn't run since {ago(t)}")
+    except (OSError, ValueError):
+        problems.append("no sweep recorded yet")
+
+    summary = "watching, idle" + (f" · {last}" if last else "")
+    if problems:
+        summary = "; ".join(problems) + " · " + summary
+    return item("warn" if problems else "ok", "Screenshot watch", summary, log=log, actions=actions)
+
+
+def check_linux_vm():
+    """bin/linux-vm: the NixOS VM in VMware Fusion; running or stopped, both fine."""
+    vm = f"{HOME}/dotfiles/bin/linux-vm"
+    r = subprocess.run([vm, "status"], capture_output=True, text=True, timeout=20)
+    if r.stdout.strip() == "running":
+        return item("ok", "Linux VM", "running", actions=[("Stop", [vm, "stop"])])
+    return item("off", "Linux VM", "stopped", actions=[("Start", [vm, "start"])])
+
+
+def check_nixbox():
+    """bin/nixbox: the NixOS PC; up, asleep or off, all fine (it sleeps itself after 5 idle
+    minutes). Shows whether the clipboard is shared."""
+    nb = f"{HOME}/dotfiles/bin/nixbox"
+    r = subprocess.run([nb, "status"], capture_output=True, text=True, timeout=20)
+    clip = subprocess.run([nb, "clipboard"], capture_output=True, text=True, timeout=5).stdout.strip()
+    if r.stdout.strip() == "up":
+        actions = [("Open nixbox_shared in Finder", [nb, "mount"])]
+        if clip == "on":
+            actions.append(("Stop sharing the clipboard", [nb, "clipboard", "off"]))
+        else:
+            actions.append(("Share the clipboard", [nb, "clipboard", "on"]))
+        actions.append(("Sleep", [nb, "sleep"]))
+        actions.append(("Shut down", [nb, "stop"]))
+        return item("ok", "nixbox", "up · clipboard " + ("shared" if clip == "on" else "not shared"),
+                    actions=actions)
+    return item("off", "nixbox", "asleep or off", actions=[("Wake (Wake-on-LAN)", [nb, "start"])])
+
+
+LIVE_CHECKS = [check_new_data, check_internal_disk, check_screenshot_watch, check_linux_vm, check_nixbox]
+
+
+# ---------- recording ----------
+
+def record(argv):
+    if len(argv) < 3 or argv[1] not in ("ok", "warn", "fail"):
+        sys.exit('usage: status record NAME ok|warn|fail "summary" [--log PATH]')
+    name, level, summary = argv[0], argv[1], argv[2]
+    log = argv[argv.index("--log") + 1] if "--log" in argv else None
+    os.makedirs(STATE, exist_ok=True)
+    path = os.path.join(STATE, f"{name}.json")
+    try:
+        prev = json.load(open(path))
+    except Exception:
+        prev = {}
+    now = time.time()
+    data = {"name": name, "level": level, "summary": summary, "at": now,
+            "last_ok": now if level == "ok" else prev.get("last_ok"),
+            "log": log or prev.get("log")}
+    tmp = path + ".tmp"
+    json.dump(data, open(tmp, "w"), indent=2)
+    os.replace(tmp, path)
+
+
+# ---------- gathering ----------
+
+def gather():
+    items = []
+    for job in JOBS:
+        try:
+            d = json.load(open(os.path.join(STATE, f"{job['name']}.json")))
+        except Exception:
+            d = {}
+        level = d.get("level", "warn")
+        summary = d.get("summary", "no result recorded yet")
+        last_ok = d.get("last_ok")
+        if not last_ok or time.time() - last_ok > job["max_age"] * 3600:
+            level = "fail"
+            summary = f"STALE: last success {ago(last_ok)}. " + summary
+        _, running = launchd_loaded(job["launchd"])
+        items.append(item(level, job["label"], summary,
+                          "running now" if running else ago(d.get("at")),
+                          d.get("log") or job["log"], [kickstart(job["launchd"])], kind="job"))
+    for check in LIVE_CHECKS:
+        try:
+            items.append(check())
+        except Exception as e:
+            items.append(item("warn", check.__name__, f"check failed: {e}"))
+    worst = max((SEVERITY[i["level"]] for i in items), default=0)
+    return items, worst
+
+
+# ---------- output ----------
+
+ICON = {"ok": "✓", "warn": "!", "fail": "✗", "off": "–"}
+TERM = {"ok": "\033[32m", "warn": "\033[33m", "fail": "\033[31m", "off": "\033[2m"}
+RESET, DIM = "\033[0m", "\033[2m"
+WORST_NAME = {0: "ok", 1: "warn", 2: "fail"}
+
+
+def show_terminal(items):
+    w = max(len(i["label"]) for i in items)
+    for i in items:
+        c = TERM[i["level"]]
+        when = f"  {DIM}{i['when']}{RESET}" if i["when"] else ""
+        print(f" {c}{ICON[i['level']]}{RESET} {i['label']:<{w}}  {i['summary']}{when}")
+
+
+def show_line(items, worst):
+    level = WORST_NAME[worst]
+    jobs = [f"{i['label'].split()[0].lower()} {i['when']}" for i in items if i["kind"] == "job"]
+    bad = [i["label"] for i in items if SEVERITY[i["level"]] > 0]
+    tail = f" — check: {', '.join(bad)} (run status)" if bad else ""
+    print(f" {TERM[level]}{ICON[level]}{RESET} backups: {' · '.join(jobs)}{tail}")
+
+
+# SwiftBar: plain SF Symbols in the menu's text colour; the shape shows the state
+SF = {"ok": "checkmark", "warn": "exclamationmark.triangle",
+      "fail": "nosign", "off": "minus"}
+
+
+def sf(level, size=None):
+    return f"sfimage={SF[level]}" + (f" sfsize={size}" if size else "")
+
+
+def bash_action(title, cmd, refresh=True):
+    params = " ".join(f'param{n}="{a}"' for n, a in enumerate(cmd[1:], 1))
+    return f'--{title} | bash="{cmd[0]}" {params} terminal=false' + (" refresh=true" if refresh else "")
+
+
+def show_swiftbar(items, worst):
+    print(f"| {sf(WORST_NAME[worst], 16)}")
+    print("---")
+    for i in items:
+        text = f"{i['label']}: {i['summary']}" + (f"  ({i['when']})" if i["when"] else "")
+        print(f"{text.replace('|', '/')} | {sf(i['level'])}")
+        if i["log"]:
+            print(bash_action("Open log", ["/usr/bin/open", "-a", "Console", i["log"]], refresh=False))
+        for title, cmd in i["actions"]:
+            print(bash_action(title, cmd))
+    print("---")
+    print(f"Updated {datetime.now():%-I:%M %p} | size=11")
+    print("Refresh | refresh=true")
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] == "record":
+        return record(args[1:])
+    items, worst = gather()
+    if "--swiftbar" in args:
+        show_swiftbar(items, worst)
+    elif "--line" in args:
+        show_line(items, worst)
+    else:
+        show_terminal(items)
+
+
+if __name__ == "__main__":
+    main()
