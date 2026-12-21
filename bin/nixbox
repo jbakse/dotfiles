@@ -28,7 +28,9 @@ SRC=$BIN:h/nixos
 KNOWN=$HOME/.ssh/known_hosts_nixbox
 SSH_OPTS=(-o UserKnownHostsFile=$KNOWN -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8)
 
-up() { ssh $SSH_OPTS -o BatchMode=yes -o ConnectTimeout=3 root@$HOST true 2>/dev/null; }
+# a short timeout, given before SSH_OPTS because ssh uses the first value it sees (a
+# sleeping box still resolves, so each address it tries has to time out)
+up() { ssh -o ConnectTimeout=2 -o BatchMode=yes $SSH_OPTS root@$HOST true 2>/dev/null; }
 box() { ssh $SSH_OPTS "$1@$HOST" "${@:2}"; }
 
 # the magic packet: 6 x FF, then the MAC address 16 times, broadcast on UDP port 9

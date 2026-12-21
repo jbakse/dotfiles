@@ -297,7 +297,10 @@ def show_swiftbar(items, worst):
     print("---")
     for i in items:
         text = f"{i['label']}: {i['summary']}" + (f"  ({i['when']})" if i["when"] else "")
-        print(f"{text.replace('|', '/')} | {sf(i['level'])}")
+        # rows with a submenu get an action too (refresh): SwiftBar on macOS 27 greys out a
+        # row with no action of its own, and a greyed row won't open its submenu
+        has_sub = bool(i["log"] or i["actions"])
+        print(f"{text.replace('|', '/')} | {sf(i['level'])}" + (" refresh=true" if has_sub else ""))
         if i["log"]:
             print(bash_action("Open log", ["/usr/bin/open", "-a", "Console", i["log"]], refresh=False))
         for title, cmd in i["actions"]:
