@@ -11,7 +11,7 @@
 #   nixbox reboot       restart the box
 #   nixbox clipboard on|off|status   share the clipboard with the Mac (text only;
 #                       reconnects by itself, e.g. after the box restarts)
-#   nixbox mount        mount the box's ~/shared in Finder (smb://nixbox.local/nixbox_shared)
+#   nixbox mount        mount the box's ~/shared (/Volumes/nixbox_shared; no window)
 #   nixbox smbpasswd    set the password Finder uses for ~/shared (in a real terminal)
 #
 # The box's configuration is the nixosConfigurations.nixbox entry of ~/dotfiles/nixos
@@ -50,9 +50,13 @@ clip_on() { $BIN/linux-clipboard on nixbox $KNOWN echo $HOST; }
 clip_off() { $BIN/linux-clipboard off nixbox; }
 clip_running() { [[ $($BIN/linux-clipboard status nixbox) == on ]]; }
 
-# Finder mounts it as /Volumes/nixbox_shared; the first time it asks for the Samba password
-# (set on the box with `sudo smbpasswd -a jbakse`) and can keep it in the keychain
-mount_shared() { open "smb://jbakse@$HOST/nixbox_shared"; }
+# mounted as /Volumes/nixbox_shared, quietly: the password comes from the keychain (saved
+# the first time, with "Remember this password"; set on the box with `nixbox smbpasswd`)
+# and no Finder window opens. (`open smb://...` asked every time and opened a window.)
+mount_shared() {
+  mount | grep -q "/Volumes/nixbox_shared " && return
+  osascript -e 'with timeout of 30 seconds' -e "mount volume \"smb://jbakse@$HOST/nixbox_shared\"" -e 'end timeout' >/dev/null
+}
 unmount_shared() {
   local v
   v=$(mount | sed -n "s|^//jbakse@${HOST%%.*}[^ ]*/nixbox_shared on \(.*\) (smbfs.*|\1|p" | head -1)

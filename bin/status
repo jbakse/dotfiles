@@ -189,7 +189,8 @@ def check_nixbox():
     r = subprocess.run([nb, "status"], capture_output=True, text=True, timeout=20)
     clip = subprocess.run([nb, "clipboard"], capture_output=True, text=True, timeout=5).stdout.strip()
     if r.stdout.strip() == "up":
-        actions = [("Open nixbox_shared in Finder", [nb, "mount"])]
+        # nixbox mount is quiet (no window), so open the folder after it
+        actions = [("Open nixbox_shared in Finder", ["/bin/zsh", "-c", f"{nb} mount && open /Volumes/nixbox_shared"])]
         if clip == "on":
             actions.append(("Stop sharing the clipboard", [nb, "clipboard", "off"]))
         else:
