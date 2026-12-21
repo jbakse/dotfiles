@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nixbox BIOS visit</title>
+<style>
+  body { font: 15px/1.5 Inter, -apple-system, sans-serif; background: #1e1e2e; color: #cdd6f4; max-width: 860px; margin: 2em auto; padding: 0 1em; }
+  h1 { font-size: 1.5em; margin-bottom: .2em; }
+  h2 { font-size: 1.1em; color: #89b4fa; margin-top: 1.8em; }
+  p.sub, .note { color: #a6adc8; }
+  kbd, code { background: #313244; padding: .1em .4em; border-radius: 4px; font-size: .92em; }
+  .path { color: #f9e2af; }
+  .known { font-size: .75em; font-weight: 600; color: #1e1e2e; background: #a6e3a1; border-radius: 4px; padding: 0 .35em; }
+  .guess { font-size: .75em; font-weight: 600; color: #1e1e2e; background: #f9e2af; border-radius: 4px; padding: 0 .35em; }
+  li { margin: .3em 0; }
+  a { color: #89b4fa; }
+</style>
+</head>
+<body>
+<h1>nixbox BIOS visit</h1>
+<p class="sub">NZXT N7 Z490 (built by ASRock, AMI BIOS P1.40, 2021). NZXT doesn't publish a full list of BIOS
+options; the paths marked <span class="known">NZXT</span> come from NZXT's support articles, the ones marked
+<span class="guess">look for</span> are the usual names on ASRock-built boards. If something isn't where this says,
+take a phone photo of the screen and send it.</p>
+
+<h2>0. Before you start</h2>
+<ul>
+  <li>Monitor on the graphics card, keyboard on the PC.</li>
+  <li>On the Mac: <code>nixbox stop</code> (or SwiftBar → Shut down), or restart it from here when you're ready.</li>
+</ul>
+
+<h2>1. Watch the start-up</h2>
+<ul>
+  <li>If the "… press F1 to continue" message appears again, <b>photograph it</b> (or note the exact words) before
+    pressing anything. That says what to fix.</li>
+  <li>To enter setup: tap <kbd>Delete</kbd> (or <kbd>F2</kbd>) repeatedly while the NZXT logo shows. <span class="known">NZXT</span></li>
+  <li>It opens in <b>Easy Mode</b>. <kbd>F6</kbd> (or the button at the top right) switches to <b>Advanced Mode</b>. <span class="known">NZXT</span></li>
+</ul>
+
+<h2>2. Memory: XMP</h2>
+<ul>
+  <li>In Easy Mode, click <b>XMP Profile</b>; it should change to <b>Profile 1</b>. <span class="known">NZXT</span></li>
+  <li>Check that the memory now shows <b>3000</b> (it runs at 2133 now).</li>
+</ul>
+
+<h2>3. Wake-on-LAN from fully off</h2>
+<ul>
+  <li><span class="path">Advanced → Chipset Configuration → Deep Sleep</span>: set to <b>Disabled</b>. <span class="known">NZXT</span> (path)
+    <br><span class="note">Deep Sleep cuts standby power to the network port when the PC is off, which stops the wake signal.
+    NZXT's article sets it to "S4+S5 Enabled", but that's for cutting USB power, the opposite of what we want.</span></li>
+  <li><span class="path">Advanced → ACPI Configuration</span>: look for <b>PCIE Devices Power On</b> (or "Wake on LAN" / "Power On by PCI-E") → <b>Enabled</b>. <span class="guess">look for</span>
+    <br><span class="note">The ethernet chip sits on PCIe, so this is the setting that lets it switch the PC on. Leave the other wake options (keyboard, RTC alarm) as they are.</span></li>
+  <li>If there's an <b>ErP</b> setting anywhere (often under ACPI or Chipset): <b>Disabled</b>. <span class="guess">look for</span></li>
+  <li><span class="note">Waking from <i>sleep</i> already works; this is only for waking it after a full shutdown.</span></li>
+</ul>
+
+<h2>4. Quieter fans</h2>
+<ul>
+  <li>Look for a <b>H/W Monitor</b> tab (or "Fan" / "Hardware Monitor"). <span class="guess">look for</span></li>
+  <li>For each case fan (CHA_FAN / SYS_FAN), pick <b>Silent Mode</b> if offered, or set a curve that stays low until about 50 °C.</li>
+  <li>Leave the <b>CPU fan / pump</b> headers alone (the Kraken's pump should run steady; its radiator fan can go to Silent).</li>
+  <li><span class="note">At idle the processor is ~31 °C and the graphics card's fans are off, so there's a lot of room.</span></li>
+</ul>
+
+<h2>5. Boot</h2>
+<ul>
+  <li>If step 1 showed an F1 message, find the setting it names. Otherwise look under <b>Boot</b> for options like
+    <b>Boot Failure Guard</b> or a "wait for F1 if error" switch, and turn the wait off. <span class="guess">look for</span></li>
+  <li>Leave the boot order as it is (Linux Boot Manager / UEFI OS on the Samsung drive).</li>
+</ul>
+
+<h2>6. Save</h2>
+<ul>
+  <li><span class="path">Exit → Save Changes and Exit</span> (also called "Save Settings and Reset"). <span class="known">NZXT</span></li>
+  <li>It restarts into NixOS by itself; the screen goes to "no signal" (normal).</li>
+</ul>
+
+<h2>7. Then, from the Mac</h2>
+<ul>
+  <li>I check the memory speed, then test <code>nixbox stop</code> followed by <code>nixbox start</code> (waking from fully off).</li>
+</ul>
+
+<h2>Optional: BIOS update</h2>
+<p class="note">NZXT's latest BIOS is <b>1.80</b> (2021; "optimizations for 11th Generation CPUs"); you have P1.40. Nothing here
+needs it, and a BIOS update has a small risk, so I'd skip it unless something misbehaves.</p>
+
+<p class="note">Sources: <a href="https://support.nzxt.com/hc/en-us/articles/4408767170331-Disabling-USB-Power-on-Shutdown-on-the-N7-Z490-Z590">NZXT: USB power on shutdown (Deep Sleep, ACPI paths)</a>,
+<a href="https://support.nzxt.com/hc/en-us/articles/52088905577499-How-do-I-enable-XMP-on-my-NZXT-motherboard-Intel">NZXT: enable XMP</a>,
+<a href="https://support.nzxt.com/hc/en-us/articles/360058129613-Overclocking-with-the-N7-Z490">NZXT: overclocking (Advanced Mode, Exit)</a>,
+<a href="https://support.nzxt.com/hc/en-us/articles/35878931251739-N7-Z490-Downloads">NZXT: N7 Z490 downloads</a>.</p>
+</body>
+</html>
