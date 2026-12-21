@@ -91,24 +91,30 @@
   # prepare for sleep (seen 2026-12-20, driver 580). So before sleeping: stop Sunshine and
   # unload nvidia_uvm; after waking: load it and start Sunshine again.
   systemd.services.nvidia-uvm-sleep = {
-    description = "Unload nvidia_uvm (and stop Sunshine) while asleep";
+    description = "Unload nvidia_uvm (and stop Sunshine) before sleep";
     wantedBy = [ "sleep.target" ];
     before = [ "sleep.target" "nvidia-suspend.service" ];
-    unitConfig.StopWhenUnneeded = true; # stopped (ExecStop runs) when sleep ends
     path = [ pkgs.kmod pkgs.systemd ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = pkgs.writeShellScript "uvm-before-sleep" ''
-        systemctl --user -M jbakse@ stop sunshine || true
-        modprobe -r nvidia_uvm || true
-      '';
-      ExecStop = pkgs.writeShellScript "uvm-after-sleep" ''
-        touch /run/nixbox-last-used # a fresh 5 minutes after waking (see idle-sleep)
-        modprobe nvidia_uvm || true
-        systemctl --user -M jbakse@ start sunshine || true
-      '';
-    };
+    serviceConfig.Type = "oneshot";
+    script = ''
+      systemctl --user -M jbakse@ stop sunshine || true
+      modprobe -r nvidia_uvm || true
+    '';
+  };
+  # After waking: only once NVIDIA's own resume step has finished. (Run at the same time
+  # as it, on 2026-12-21, the driver hung and Sunshine never came back: reboot needed.)
+  systemd.services.nvidia-uvm-wake = {
+    description = "Reload nvidia_uvm and start Sunshine after waking";
+    wantedBy = [ "suspend.target" ];
+    after = [ "systemd-suspend.service" "nvidia-resume.service" ];
+    path = [ pkgs.kmod pkgs.systemd pkgs.coreutils ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      touch /run/nixbox-last-used # a fresh 5 minutes after waking (see idle-sleep)
+      sleep 2
+      modprobe nvidia_uvm || true
+      systemctl --user -M jbakse@ start sunshine || true
+    '';
   };
 
   # Sleep by itself after 5 minutes unused. In use means: a Moonlight stream (an NVENC
