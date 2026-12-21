@@ -126,13 +126,27 @@ efficiency cores, 10-core GPU), 24 GB, 512 GB internal SSD. Higher is better.</p
   <tr><td>Geekbench 6 OpenCL (published, not measured)</td><td class="price">≈ 29,000</td><td class="price">≈ 37,000</td><td class="note">Typical results for these chips; the M4 is ~25% ahead. In Metal (its native API) the M4 scores higher still.
     The GTX 970 has 4 GB of its own memory; the M4 shares the Mac's 24 GB.</td></tr>
   <tr><td colspan="4"><b>Drives</b> (MB/s; 4 GB test file, 20 s each)</td></tr>
-  <tr><td>Sequential read (1 MB blocks)</td><td>Samsung <span class="price">3,340</span><br>Mushkin <span class="price">1,750</span></td><td class="price">3,320</td><td class="note">Samsung and the Mac are even; the Mushkin is a budget drive.</td></tr>
-  <tr><td>Sequential write</td><td>Samsung <span class="price">3,150</span><br>Mushkin <span class="unknown">not tested</span></td><td class="price">2,000</td><td class="note">The base 512 GB Mac SSD writes slower. The Mushkin was only read (it's the blank spare).</td></tr>
+  <tr><td>Sequential read (1 MB blocks)</td><td>Samsung <span class="price">3,340</span><br>Mushkin <span class="price">~1,000</span></td><td class="price">3,320</td><td class="note">Samsung and the Mac are even; the Mushkin is a budget drive (see below).</td></tr>
+  <tr><td>Sequential write</td><td>Samsung <span class="price">3,150</span><br>Mushkin <span class="price">~600</span></td><td class="price">2,000</td><td class="note">The base 512 GB Mac SSD writes slower than the Samsung.</td></tr>
   <tr><td>Random read, 4 KB, many at once (QD32)</td><td>Samsung <span class="price">1,770</span><br>Mushkin <span class="price">390</span></td><td class="price">640</td><td class="note" rowspan="3">Small random reads and writes aren't a fair comparison: Linux and macOS use different I/O paths
     (libaio vs posixaio), and macOS forces each uncached write to disk. Treat these as rough.</td></tr>
   <tr><td>Random read, 4 KB, one at a time (QD1)</td><td>Samsung <span class="price">86</span><br>Mushkin <span class="price">56</span></td><td class="price">54</td></tr>
   <tr><td>Random write, 4 KB, one at a time</td><td>Samsung <span class="price">263</span></td><td class="price">33</td></tr>
 </table>
+<p><b>The Mushkin and the Mac's external drive</b> (rough, 15 s tests, 2026-12-21):</p>
+<table>
+  <tr><th>Drive</th><th>Read</th><th>Write</th><th>Notes</th></tr>
+  <tr><td>Mushkin Helix-L 1 TB (in nixbox, PCIe 3.0)</td><td class="price">~1,000 MB/s</td><td class="price">~600 MB/s</td>
+    <td class="note">Sustained write over a minute; its very first burst was slow (~50 MB/s) while the blank drive got going.
+    The 1,750 MB/s read above was of never-written space, which a drive answers without reading anything: ~1,000 is the real figure.
+    Random 4 KB: ~230 MB/s read, ~300 MB/s write.</td></tr>
+  <tr><td>New_Data: Seagate Backup Plus Slim 2 TB (USB, on the Mac)</td><td class="price">~110 MB/s</td><td class="price">~110 MB/s</td>
+    <td class="note">A portable hard drive: fine for big sequential files and backups, very slow for many small ones (random 4 KB rounds to 0 MB/s).</td></tr>
+</table>
+<p class="note">For the plan to move the Mushkin into the Mac mini's hub: the hub's NVMe slot will cap it at the hub's link speed.
+At 10 Gb/s USB that's ~900–1,000 MB/s, about what the Mushkin manages anyway, so it should run near full speed:
+roughly 9× faster than New_Data for reading and 5× for writing, and far faster for small files.</p>
+
 <ul>
   <li><b>In short:</b> the Mac mini's M4 is a bit faster than nixbox's processor and its graphics are somewhat ahead of the GTX
     970, while using a small fraction of the power. nixbox's Samsung drive is as fast as the Mac's for reading and faster
