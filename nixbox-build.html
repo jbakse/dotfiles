@@ -7,6 +7,7 @@
   body { font: 15px/1.5 Inter, -apple-system, sans-serif; background: #1e1e2e; color: #cdd6f4; max-width: 1000px; margin: 2em auto; padding: 0 1em; }
   h1 { font-size: 1.5em; margin-bottom: .2em; }
   h2 { font-size: 1.1em; color: #89b4fa; margin-top: 2em; }
+  h3 { font-size: 1em; color: #cdd6f4; margin-top: 1.5em; }
   p.sub { color: #a6adc8; margin-top: 0; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: .5em .7em; border-bottom: 1px solid #313244; vertical-align: top; }
@@ -125,24 +126,25 @@ efficiency cores, 10-core GPU), 24 GB, 512 GB internal SSD. Higher is better.</p
   <tr><td>glmark2 (OpenGL, 1080p, measured)</td><td class="price">17,390</td><td class="unknown">no Mac version</td><td class="note">GTX 970 on Linux.</td></tr>
   <tr><td>Geekbench 6 OpenCL (published, not measured)</td><td class="price">≈ 29,000</td><td class="price">≈ 37,000</td><td class="note">Typical results for these chips; the M4 is ~25% ahead. In Metal (its native API) the M4 scores higher still.
     The GTX 970 has 4 GB of its own memory; the M4 shares the Mac's 24 GB.</td></tr>
-  <tr><td colspan="4"><b>Drives</b> (MB/s; 4 GB test file, 20 s each)</td></tr>
-  <tr><td>Sequential read (1 MB blocks)</td><td>Samsung <span class="price">3,340</span><br>Mushkin <span class="price">~1,000</span></td><td class="price">3,320</td><td class="note">Samsung and the Mac are even; the Mushkin is a budget drive (see below).</td></tr>
-  <tr><td>Sequential write</td><td>Samsung <span class="price">3,150</span><br>Mushkin <span class="price">~600</span></td><td class="price">2,000</td><td class="note">The base 512 GB Mac SSD writes slower than the Samsung.</td></tr>
-  <tr><td>Random read, 4 KB, many at once (QD32)</td><td>Samsung <span class="price">1,770</span><br>Mushkin <span class="price">390</span></td><td class="price">640</td><td class="note" rowspan="3">Small random reads and writes aren't a fair comparison: Linux and macOS use different I/O paths
-    (libaio vs posixaio), and macOS forces each uncached write to disk. Treat these as rough.</td></tr>
-  <tr><td>Random read, 4 KB, one at a time (QD1)</td><td>Samsung <span class="price">86</span><br>Mushkin <span class="price">56</span></td><td class="price">54</td></tr>
-  <tr><td>Random write, 4 KB, one at a time</td><td>Samsung <span class="price">263</span></td><td class="price">33</td></tr>
 </table>
-<p><b>The Mushkin and the Mac's external drive</b> (rough, 15 s tests, 2026-12-21):</p>
+<h3>Drives</h3>
+<p class="note">MB/s, higher is better. fio, 15–20 s per test, 2026-12-21. Rough figures: small random reads and writes in
+particular aren't a fair comparison between Linux (libaio) and macOS (posixaio, and every uncached write is forced to disk).</p>
 <table>
-  <tr><th>Drive</th><th>Read</th><th>Write</th><th>Notes</th></tr>
-  <tr><td>Mushkin Helix-L 1 TB (in nixbox, PCIe 3.0)</td><td class="price">~1,000 MB/s</td><td class="price">~600 MB/s</td>
-    <td class="note">Sustained write over a minute; its very first burst was slow (~50 MB/s) while the blank drive got going.
-    The 1,750 MB/s read above was of never-written space, which a drive answers without reading anything: ~1,000 is the real figure.
-    Random 4 KB: ~230 MB/s read, ~300 MB/s write.</td></tr>
-  <tr><td>New_Data: Seagate Backup Plus Slim 2 TB (USB, on the Mac)</td><td class="price">~110 MB/s</td><td class="price">~110 MB/s</td>
-    <td class="note">A portable hard drive: fine for big sequential files and backups, very slow for many small ones (random 4 KB rounds to 0 MB/s).</td></tr>
+  <tr><th>Test</th><th>Samsung 970 EVO Plus 1 TB<br><span class="note">nixbox, NVMe PCIe 3.0</span></th><th>Mushkin Helix-L 1 TB<br><span class="note">nixbox, NVMe PCIe 3.0</span></th><th>Mac mini internal 512 GB<br><span class="note">Apple SSD</span></th><th>Seagate Backup Plus Slim 2 TB<br><span class="note">New_Data, USB hard drive</span></th></tr>
+  <tr><td>Sequential read (1 MB blocks)</td><td class="price">3,340</td><td class="price">~1,000</td><td class="price">3,320</td><td class="price">~110</td></tr>
+  <tr><td>Sequential write (1 MB blocks)</td><td class="price">3,150</td><td class="price">~600</td><td class="price">2,000</td><td class="price">~110</td></tr>
+  <tr><td>Random read, 4 KB, many at once (QD32)</td><td class="price">1,770</td><td class="price">~230</td><td class="price">640</td><td class="price">~0</td></tr>
+  <tr><td>Random write, 4 KB, many at once (QD32)</td><td class="unknown">—</td><td class="price">~300</td><td class="unknown">—</td><td class="price">~0</td></tr>
+  <tr><td>Random read, 4 KB, one at a time (QD1)</td><td class="price">86</td><td class="unknown">—</td><td class="price">54</td><td class="unknown">—</td></tr>
+  <tr><td>Random write, 4 KB, one at a time (QD1)</td><td class="price">263</td><td class="unknown">—</td><td class="price">33</td><td class="unknown">—</td></tr>
 </table>
+<ul class="note">
+  <li>Mushkin: write is sustained over a minute; its very first burst on the blank drive was slow (~50 MB/s). An earlier
+    1,750 MB/s read was of never-written space, which a drive answers without reading anything; ~1,000 is the real figure.</li>
+  <li>Seagate: a portable spinning hard drive, fine for big files and backups, very slow for many small ones.</li>
+  <li>— = not measured.</li>
+</ul>
 <p class="note">For the plan to move the Mushkin into the Mac mini's hub: the hub's NVMe slot will cap it at the hub's link speed.
 At 10 Gb/s USB that's ~900–1,000 MB/s, about what the Mushkin manages anyway, so it should run near full speed:
 roughly 9× faster than New_Data for reading and 5× for writing, and far faster for small files.</p>
