@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Export the full-resolution iCloud Photos library to New_Data with osxphotos.
-# Run weekly by launchd (com.jbakse.photos-export.plist); safe to run by hand too.
+# Run nightly by launchd (com.jbakse.photos-export.plist); safe to run by hand too.
 # See backup/README.md.
 #
 # - Photos stays on "Optimize Mac Storage"; osxphotos downloads missing originals itself.
@@ -8,6 +8,8 @@
 # - Hidden photos are skipped: PhotoKit can't see the locked Hidden album, so they'd
 #   always show up as "missing". Export them by hand into $DEST/_hidden. The script
 #   notifies when the number of hidden photos changes.
+# - iCloud Link copies ("shared moments") are skipped: they're hidden copies of photos
+#   already in the library, and some never download.
 # - Extra arguments are passed to `osxphotos export` (e.g. --from-date 2024-01-01).
 set -uo pipefail
 
@@ -26,6 +28,8 @@ if [[ ! -d /Volumes/New_Data ]]; then
   exit 0
 fi
 
+STATUS="$HOME/dotfiles/bin/status"   # dashboard; see bin/status
+LOG="$HOME/Library/Logs/photos-export.log"
 STATE="$HOME/.local/state/photos-export"   # outside New_Data: zsh under launchd can't write there
 mkdir -p "$STATE"
 REPORT="$DEST/_reports/export_$(date +%F).csv"
@@ -36,7 +40,7 @@ trap 'rm -f "$out"' EXIT
 caffeinate -i "$OSXPHOTOS" export "$DEST" \
   --update \
   --download-missing --use-photokit \
-  --not-shared --not-hidden \
+  --not-shared --not-hidden --not-shared-moment \
   --directory "{created.year}/{created.mm}" \
   --sidecar xmp \
   --touch-file \
@@ -57,6 +61,7 @@ errors=$(sed -nE 's/.*error: ([0-9]+).*/\1/p' <<< "$summary")
 
 if (( rc != 0 )) || [[ -z $summary ]]; then
   notify "Export failed (exit $rc). See ~/Library/Logs/photos-export.log"
+  "$STATUS" record photos-export fail "export failed (exit $rc)" --log "$LOG"
   exit 1
 fi
 if (( ${missing:-0} > 0 || ${errors:-0} > 0 )); then
@@ -69,8 +74,17 @@ last_file="$STATE/hidden_count"
 last=$(cat "$last_file" 2>/dev/null || echo "")
 echo "hidden photos in library: ${hidden:-?} (last run: ${last:-none})"
 if [[ -n $hidden && $hidden != "$last" ]]; then
-  [[ -n $last ]] && notify "Hidden photos changed ($last → $hidden). Export them by hand to _hidden."
+  [[ -n $last ]] && { notify "Hidden photos changed ($last → $hidden). Export them by hand to _hidden."; hidden_changed=1; }
   echo "$hidden" > "$last_file"
 fi
+
+# report to the status dashboard
+processed=$(sed -nE 's/^Processed: ([0-9]+).*/\1/p' <<< "$summary")
+exported=$(sed -nE 's/.*exported: ([0-9]+).*/\1/p' <<< "$summary")
+msg="${exported:-0} new, ${processed:-?} items checked"
+level=ok
+(( ${missing:-0} > 0 || ${errors:-0} > 0 )) && { level=warn; msg="${missing:-0} missing, ${errors:-0} errors; $msg"; }
+[[ ${hidden_changed:-} == 1 ]] && { level=warn; msg="hidden photos changed ($last → $hidden), export by hand; $msg"; }
+"$STATUS" record photos-export $level "$msg" --log "$LOG"
 
 echo "=== $(date '+%F %T') done ==="

@@ -45,7 +45,6 @@ export NPM_CONFIG_PREFIX="$HOME/.npm"
 export PATH="$HOME/dotfiles/bin:$PATH"
 export PATH="$HOME/.npm/bin:$PATH"
 export PATH="$HOME/.deno/bin:$PATH"
-export PATH="$HOME/.cache/lm-studio/bin:$PATH"
 export PATH="/Applications/Aseprite.app/Contents/MacOS:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -75,6 +74,7 @@ echo -e " \033[33mrepo-health-check\033[0m [dir] — unpushed/uncommitted work, 
 echo -e " \033[33mshrink-grab\033[0m         re-encode .mov screen recordings to .mp4"
 echo -e " \033[33mscreenshot-watch\033[0m on|off|status|log [-f] — auto-compress ~/Screenshots videos"
 echo -e " \033[33mscreenshot-sweep\033[0m [--all] [--dry-run] — compress ~/Screenshots videos now"
+echo -e " \033[33mstatus\033[0m         backup and system status (also in the menu bar via SwiftBar)"
 echo -e " \033[33mlinux-vm\033[0m start|stop|status|rebuild|run|ssh|clipboard on/off — NixOS VM in VMware Fusion (config in ~/dotfiles/nixos)"
 echo -e " \033[33mnixbox\033[0m start (wakes it)|sleep|stop|status|rebuild|run|ssh|reboot|clipboard on/off|mount|smbpasswd — the NixOS PC (config in ~/dotfiles/nixos, plan in NixBoxPlan.md)"
 echo
@@ -83,7 +83,6 @@ echo -e " \033[33mtldr\033[0m           simplified man pages"
 echo -e " \033[33mfd\033[0m             modern find"
 echo -e " \033[33mncdu\033[0m           interactive disk usage"
 echo -e " \033[33magentsview\033[0m     review coding agent activity"
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/jbakse/.cache/lm-studio/bin"
-# End of LM Studio CLI section
+echo
+"$HOME/dotfiles/bin/status" --line 2>/dev/null
 

@@ -4,6 +4,7 @@
 reports/
 .npmrc
 NEW_DATA_INVENTORY.md
+MACINTOSH_HD_INVENTORY.md
 BACKUP_PLAN.md
 Brewfile.lock.json
 PHOTO_REPORT.md

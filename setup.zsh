@@ -50,6 +50,10 @@ uv tool install osxphotos
 # backups (weekly photos export + nightly Kopia to B2): connect KopiaUI to the
 # B2 repository first, then install the launchd jobs as described in backup/README.md
 
+# menu bar status (SwiftBar from the Brewfile): point it at the plugin folder, then open it
+defaults write com.ameba.SwiftBar PluginDirectory ~/dotfiles/swiftbar
+open -a SwiftBar
+
 # screenshot watcher (bin/screenshot-sweep): a launchd job that runs it when ~/Screenshots
 # changes, and every 10 minutes
 cp ~/dotfiles/launchd/com.jbakse.screenshot-sweep.plist ~/Library/LaunchAgents/
