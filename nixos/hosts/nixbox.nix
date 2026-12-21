@@ -11,6 +11,22 @@
   ];
 
   networking.hostName = "nixbox";
+  # Processor power cap: 75 W sustained, 90 W in short bursts (the board allows 150 / 182).
+  # The Kraken M22 cooler can't keep up past ~90 W: at full load the i5-10600K reached
+  # ~100 °C (2026-12-21). Everyday use stays well under the cap; long all-core jobs run
+  # ~10-15% slower and much cooler. To remove: delete this service.
+  systemd.services.cpu-power-cap = {
+    description = "Cap the processor at 75 W (90 W bursts)";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+    script = ''
+      for r in /sys/class/powercap/intel-rapl:0 /sys/class/powercap/intel-rapl-mmio:0; do
+        [ -d $r ] || continue
+        echo 75000000 > $r/constraint_0_power_limit_uw
+        echo 90000000 > $r/constraint_1_power_limit_uw
+      done
+    '';
+  };
   # the boot partition (1 GB) holds only about four copies of the system: each is ~220 MB,
   # mostly the NVIDIA driver in the initrd. Offer the newest three at boot (older versions
   # stay on the main drive until garbage collection; they just aren't in the boot menu).

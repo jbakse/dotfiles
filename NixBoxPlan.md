@@ -77,7 +77,9 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
 
 ## Open items
 
-1. BIOS visit (with a monitor and keyboard on the PC; tap Delete at start-up):
+1. BIOS visit, done 2026-12-21 (XMP on: memory at 3000; Deep Sleep was already off; "PCIE
+   Devices Power On" is greyed out, so no Wake-on-LAN from fully off, but sleep covers it;
+   restore on power loss on; no F1 prompt this time). Earlier notes:
    - After the move (2026-12-20) it stopped at a BIOS message ("... press F1 to continue")
      and only booted after F1. If it comes back, note the exact message and fix the cause,
      or turn off the BIOS's wait-for-F1-on-error option. Until then it can't start unattended.
@@ -91,7 +93,13 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    - Ethernet is connected (1 Gb/s, 192.168.0.125; Wi-Fi stays up as a backup). Re-check
      the stream on the cable: in the 4K test, on Wi-Fi, network delay was 4–11 ms with
      occasional stutters and audio crackle. The Mac on ethernet too would be better.
-2. Sleep: `nixbox sleep` / `nixbox start` work (2026-12-21): asleep it's silent and draws a
+2. Cooling (2026-12-21): the Kraken M22 can't keep up: at ~95 W full load the processor hit
+   ~100 °C (a healthy 120 mm cooler: ~70 °C). Not dust; maybe a low or air-bound pump or an
+   uneven mount. BIOS: SYS_FAN1/2/4 (one is the radiator fan) now follow the CPU temperature
+   (Temp Source: Monitor CPU), Standard; AIO_PUMP Standard. Linux caps the processor at
+   75 W (90 W bursts; `cpu-power-cap` in hosts/nixbox.nix): sustained full load now ~84 °C at
+   ~4.1 GHz. The real fix, if wanted: a ~$40 tower air cooler.
+3. Sleep: `nixbox sleep` / `nixbox start` work (2026-12-21): asleep it's silent and draws a
    few watts; Wake-on-LAN brings it back in ~40 s with Sunshine running. Two fixes were
    needed: the NVIDIA driver's CUDA part (`nvidia_uvm`) crashes when asked to prepare for
    sleep, so a service stops Sunshine and unloads it first (`nvidia-uvm-sleep` in
@@ -100,9 +108,9 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    no ssh terminal and no rebuild (`idle-sleep` timer); SwiftBar has Sleep / Wake. Tested. Also: the boot partition had filled (48 versions x ~220 MB; now the
    newest three), and a firmware setting had pinned an old version as the boot default
    (cleared with `bootctl set-default ""`).
-3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
+4. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
    prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
    overview and tabs; key repeat; Cmd+Tab, Cmd+Space and Ctrl+arrows still going to the
    Mac; Ctrl+Cmd releasing; Ctrl+Cmd+F as Fusion's full screen.
-4. Steam: install a game, run it through Proton, play it over Moonlight.
+5. Steam: install a game, run it through Proton, play it over Moonlight.
