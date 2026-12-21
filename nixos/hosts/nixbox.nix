@@ -11,6 +11,36 @@
   ];
 
   networking.hostName = "nixbox";
+  # Quiet fan curve for the case fans (SYS_FAN1/2/4; one of them is the Kraken's radiator
+  # fan), written to the board's fan chip (Nuvoton NCT6798, nct6775 driver), so the chip
+  # runs it by itself. Following the processor temperature: slowest (just above where they
+  # stall) up to 45 °C, then up to full speed at 85 °C. (The BIOS's Standard curve: 60% at
+  # 30 °C, full at 70 °C; audible at idle.) The pump stays at full speed (inaudible).
+  # Set at boot and again after every wake. To go back to the BIOS curve: delete this.
+  boot.kernelModules = [ "nct6775" ];
+  systemd.services.fan-curve = {
+    description = "Quiet fan curve for the case fans";
+    wantedBy = [ "multi-user.target" "suspend.target" ];
+    after = [ "systemd-modules-load.service" "suspend.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      h=$(grep -l nct6798 /sys/class/hwmon/*/name | head -1 | xargs dirname)
+      [ -n "$h" ] || exit 0
+      # header: pwm number and slowest setting (0-255) that still spins
+      for f in 4:75 5:60 7:60; do
+        n=''${f%%:*}; low=''${f##*:}
+        echo 7 > $h/pwm''${n}_temp_sel # PECI: the processor's own temperature
+        set -- 45:$low 60:130 75:200 85:255 100:255
+        i=1; for pt; do
+          echo $(( ''${pt%%:*} * 1000 )) > $h/pwm''${n}_auto_point''${i}_temp
+          echo ''${pt##*:} > $h/pwm''${n}_auto_point''${i}_pwm
+          i=$((i + 1))
+        done
+        echo 5 > $h/pwm''${n}_enable # the chip's own curve (Smart Fan IV)
+      done
+    '';
+  };
+
   # Processor power cap: 75 W sustained, 90 W in short bursts (the board allows 150 / 182).
   # The Kraken M22 cooler can't keep up past ~90 W: at full load the i5-10600K reached
   # ~100 °C (2026-12-21). Everyday use stays well under the cap; long all-core jobs run
@@ -83,17 +113,19 @@
 
   # Sleep by itself after 5 minutes unused. In use means: a Moonlight stream (an NVENC
   # encoder session), a terminal over ssh (a pts login; the Mac's clipboard sync is ssh
-  # without a terminal, so it doesn't count), or a rebuild running. The shared folder
+  # without a terminal, so it doesn't count), a rebuild running, or the processor busy
+  # (load average over 1.5: a long job, a download, a compile). The shared folder
   # doesn't count (the Mac keeps it mounted). Checked every minute; `nixbox start` wakes it.
   systemd.services.idle-sleep = {
     description = "Sleep after 5 minutes with no stream, ssh terminal or rebuild";
-    path = [ pkgs.coreutils pkgs.procps pkgs.systemd config.hardware.nvidia.package.bin ];
+    path = [ pkgs.coreutils pkgs.procps pkgs.gawk pkgs.systemd config.hardware.nvidia.package.bin ];
     serviceConfig.Type = "oneshot";
     script = ''
       stamp=/run/nixbox-last-used
       streams=$(nvidia-smi --query-gpu=encoder.stats.sessionCount --format=csv,noheader 2>/dev/null || echo 0)
       if [ ! -e $stamp ] || [ "''${streams:-0}" -gt 0 ] || who | grep -q pts/ ||
-         pgrep -f "nixos-rebuild|switch-to-configuration" >/dev/null; then
+         pgrep -f "nixos-rebuild|switch-to-configuration" >/dev/null ||
+         awk '{ exit !($1 > 1.5) }' /proc/loadavg; then
         touch $stamp
       elif [ $(( $(date +%s) - $(stat -c %Y $stamp) )) -ge 300 ]; then
         echo "unused for 5 minutes: going to sleep"

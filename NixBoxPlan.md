@@ -97,8 +97,10 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    ~100 °C (a healthy 120 mm cooler: ~70 °C). Not dust; maybe a low or air-bound pump or an
    uneven mount. BIOS: SYS_FAN1/2/4 (one is the radiator fan) now follow the CPU temperature
    (Temp Source: Monitor CPU), Standard; AIO_PUMP Standard. Linux caps the processor at
-   75 W (90 W bursts; `cpu-power-cap` in hosts/nixbox.nix): sustained full load now ~84 °C at
-   ~4.1 GHz. The real fix, if wanted: a ~$40 tower air cooler.
+   75 W (90 W bursts; `cpu-power-cap` in hosts/nixbox.nix): sustained full load ~78-84 °C at
+   ~4.2 GHz. Linux also sets a quiet fan curve on the board's fan chip (NCT6798, `fan-curve`):
+   case fans ~600 RPM up to 45 °C, full by 85 °C; SYS_FAN4 is likely the radiator fan (it
+   reaches ~2000 RPM under load). The pump runs at full speed (inaudible). The real fix, if wanted: a ~$40 tower air cooler.
 3. Sleep: `nixbox sleep` / `nixbox start` work (2026-12-21): asleep it's silent and draws a
    few watts; Wake-on-LAN brings it back in ~40 s with Sunshine running. Two fixes were
    needed: the NVIDIA driver's CUDA part (`nvidia_uvm`) crashes when asked to prepare for
