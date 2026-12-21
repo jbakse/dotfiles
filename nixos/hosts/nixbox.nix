@@ -41,6 +41,28 @@
     # it back after, so the screen and Sunshine come back instead of a black screen
     powerManagement.enable = true;
   };
+  # The driver's CUDA part (nvidia_uvm, used by Sunshine's encoder) crashes when told to
+  # prepare for sleep (seen 2026-12-20, driver 580). So before sleeping: stop Sunshine and
+  # unload nvidia_uvm; after waking: load it and start Sunshine again.
+  systemd.services.nvidia-uvm-sleep = {
+    description = "Unload nvidia_uvm (and stop Sunshine) while asleep";
+    wantedBy = [ "sleep.target" ];
+    before = [ "sleep.target" "nvidia-suspend.service" ];
+    unitConfig.StopWhenUnneeded = true; # stopped (ExecStop runs) when sleep ends
+    path = [ pkgs.kmod pkgs.systemd ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = pkgs.writeShellScript "uvm-before-sleep" ''
+        systemctl --user -M jbakse@ stop sunshine || true
+        modprobe -r nvidia_uvm || true
+      '';
+      ExecStop = pkgs.writeShellScript "uvm-after-sleep" ''
+        modprobe nvidia_uvm || true
+        systemctl --user -M jbakse@ start sunshine || true
+      '';
+    };
+  };
 
   #/ headless: a virtual monitor on the card's HDMI port, so the GPU drives a display
   # (and Sunshine has a screen to stream) with no monitor attached. The kernel is told a

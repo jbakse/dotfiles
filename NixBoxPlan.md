@@ -91,12 +91,15 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    - Ethernet is connected (1 Gb/s, 192.168.0.125; Wi-Fi stays up as a backup). Re-check
      the stream on the cable: in the 4K test, on Wi-Fi, network delay was 4–11 ms with
      occasional stutters and audio crackle. The Mac on ethernet too would be better.
-2. Sleep (so it isn't drawing ~50 W all day): `nixbox sleep` / `nixbox start`. First try
-   (2026-12-20) failed: the NVIDIA driver crashed preparing for sleep, in `nvidia_uvm` (the
-   CUDA part Sunshine's encoder uses), the suspend was cancelled, and the box then hung on
-   restart. Next: stop Sunshine and unload `nvidia_uvm` before suspending, start them after.
-   Then maybe sleep automatically after a while with no stream or ssh. Also: the boot
-   partition had filled up (48 versions × ~220 MB); now limited to the newest three.
+2. Sleep: `nixbox sleep` / `nixbox start` work (2026-12-21): asleep it's silent and draws a
+   few watts; Wake-on-LAN brings it back in ~40 s with Sunshine running. Two fixes were
+   needed: the NVIDIA driver's CUDA part (`nvidia_uvm`) crashes when asked to prepare for
+   sleep, so a service stops Sunshine and unloads it first (`nvidia-uvm-sleep` in
+   hosts/nixbox.nix); and the driver's save-video-memory setting. Still to do: check a
+   Moonlight stream after a wake; then maybe sleep automatically after a while with no
+   stream or ssh. Also: the boot partition had filled (48 versions x ~220 MB; now the
+   newest three), and a firmware setting had pinned an old version as the boot default
+   (cleared with `bootctl set-default ""`).
 3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old
    prefs are in `preferences.before-keyd-2026-12-20`; the change isn't in git):
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
