@@ -95,9 +95,9 @@ older or light games, at 1440p. Kernel anti-cheat games won't run; check ProtonD
    few watts; Wake-on-LAN brings it back in ~40 s with Sunshine running. Two fixes were
    needed: the NVIDIA driver's CUDA part (`nvidia_uvm`) crashes when asked to prepare for
    sleep, so a service stops Sunshine and unloads it first (`nvidia-uvm-sleep` in
-   hosts/nixbox.nix); and the driver's save-video-memory setting. Still to do: check a
-   Moonlight stream after a wake; then maybe sleep automatically after a while with no
-   stream or ssh. Also: the boot partition had filled (48 versions x ~220 MB; now the
+   hosts/nixbox.nix); and the driver's save-video-memory setting. A Moonlight stream after
+   a wake works. It also sleeps by itself after 5 minutes with no stream (NVENC session),
+   no ssh terminal and no rebuild (`idle-sleep` timer); SwiftBar has Sleep / Wake. Tested. Also: the boot partition had filled (48 versions x ~220 MB; now the
    newest three), and a firmware setting had pinned an old version as the boot default
    (cleared with `bootctl set-default ""`).
 3. VM key tests, after keyd and Fusion's Cmd mappings went off (2026-12-20; Fusion's old

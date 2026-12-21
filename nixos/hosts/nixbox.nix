@@ -58,10 +58,37 @@
         modprobe -r nvidia_uvm || true
       '';
       ExecStop = pkgs.writeShellScript "uvm-after-sleep" ''
+        touch /run/nixbox-last-used # a fresh 5 minutes after waking (see idle-sleep)
         modprobe nvidia_uvm || true
         systemctl --user -M jbakse@ start sunshine || true
       '';
     };
+  };
+
+  # Sleep by itself after 5 minutes unused. In use means: a Moonlight stream (an NVENC
+  # encoder session), a terminal over ssh (a pts login; the Mac's clipboard sync is ssh
+  # without a terminal, so it doesn't count), or a rebuild running. The shared folder
+  # doesn't count (the Mac keeps it mounted). Checked every minute; `nixbox start` wakes it.
+  systemd.services.idle-sleep = {
+    description = "Sleep after 5 minutes with no stream, ssh terminal or rebuild";
+    path = [ pkgs.coreutils pkgs.procps pkgs.systemd config.hardware.nvidia.package.bin ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      stamp=/run/nixbox-last-used
+      streams=$(nvidia-smi --query-gpu=encoder.stats.sessionCount --format=csv,noheader 2>/dev/null || echo 0)
+      if [ ! -e $stamp ] || [ "''${streams:-0}" -gt 0 ] || who | grep -q pts/ ||
+         pgrep -f "nixos-rebuild|switch-to-configuration" >/dev/null; then
+        touch $stamp
+      elif [ $(( $(date +%s) - $(stat -c %Y $stamp) )) -ge 300 ]; then
+        echo "unused for 5 minutes: going to sleep"
+        touch $stamp
+        systemctl suspend
+      fi
+    '';
+  };
+  systemd.timers.idle-sleep = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnBootSec = "1min"; OnUnitActiveSec = "1min"; };
   };
 
   #/ headless: a virtual monitor on the card's HDMI port, so the GPU drives a display

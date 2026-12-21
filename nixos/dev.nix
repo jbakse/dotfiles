@@ -143,6 +143,7 @@ in
           echo -e " on a PC keyboard the Windows key is Cmd"
           echo -e " \033[33m~/shared\033[0m       shared with the Mac as nixbox_shared (smb://nixbox.local/nixbox_shared; the clipboard is shared too)"
           echo -e " streamed to the Mac with Moonlight (Ctrl+Opt+Shift+Q leaves, +Z releases the keyboard)"
+          echo -e " sleeps by itself after 5 minutes with no stream or ssh terminal; \033[33mnixbox start\033[0m on the Mac wakes it"
           echo -e " to change the system: edit ~/dotfiles/nixos on the Mac, then run \033[33mnixbox rebuild\033[0m there"
           echo
         ''
