@@ -161,6 +161,11 @@ produce() {
   if ((status == 0)) && verified "$original" "$tmp"; then
     mv "$tmp" "$out"
     log "created" "$(basename "$out")  $(mb "$(size "$original")") MB -> $(mb "$(size "$out")") MB"
+  elif [[ ! -e "$original" ]]; then
+    # the recording was deleted or moved mid-encode: nothing to retry, not a failure
+    rm -f "$tmp"
+    log "skipped" "$(basename "$out") — source removed during encoding"
+    return 1
   else
     rm -f "$tmp"
     touch "$marker"
