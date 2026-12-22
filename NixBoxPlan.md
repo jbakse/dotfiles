@@ -117,3 +117,7 @@ power loss on, Deep Sleep off. Checklist from the visit: `nixbox-bios-visit.html
    Cmd+C/V/X/A in Alacritty and Firefox; Opt and Cmd arrows; the Ctrl+Opt window keys,
    overview and tabs; key repeat; Cmd+Tab, Cmd+Space and Ctrl+arrows still going to the
    Mac; Ctrl+Cmd releasing; Ctrl+Cmd+F as Fusion's full screen.
+4. Lights (later): the Kraken M22's ring works with liquidctl (tested: recognized); the
+   G.Skill Trident Z RGB memory is supported by OpenRGB (needs the i2c-dev module; not
+   tried); the case/board lighting (NZXT USB 1e71:200a) is unknown to liquidctl, maybe
+   OpenRGB. Simplest: a service that sets all off or one colour at boot and after waking.
