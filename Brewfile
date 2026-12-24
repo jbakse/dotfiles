@@ -5,6 +5,7 @@ cask "1password"
 cask "chatgpt"
 cask "claude"
 cask "discord"
+cask "epic-games" # Epic Games Launcher: Unreal Engine and MetaHuman
 cask "finicky"
 cask "google-chrome"
 cask "iterm2"
