@@ -307,6 +307,9 @@ def show_swiftbar(items, worst):
         for title, cmd in i["actions"]:
             print(bash_action(title, cmd))
     print("---")
+    # macOS's own shortcut for this is Control-Shift-Eject; shown here as a reminder
+    print(bash_action("Sleep Displays   ⌃⇧⏏", ["/usr/bin/pmset", "displaysleepnow"], refresh=False)[2:])
+    print("---")
     print(f"Updated {datetime.now():%-I:%M %p} | size=11")
     print("Refresh | refresh=true")
 
