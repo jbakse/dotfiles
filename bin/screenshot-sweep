@@ -42,7 +42,7 @@ for arg in "$@"; do
   esac
 done
 
-mkdir -p "$STATE/failed" "$STATE/expired" "$(dirname "$LOG")"
+mkdir -p "$STATE/failed" "$STATE/expired" "$STATE/skipped" "$(dirname "$LOG")"
 
 # log event details -> "2026-09-30 16:41:18 created foo_compressed.mp4 ..."
 log() {
@@ -190,9 +190,10 @@ process() {
     has_audio "$original" && audio=96
     kbps=$(awk -v t="$DISCORD_TARGET" -v d="$dur" -v a="$audio" 'BEGIN { printf "%d", t * 8 / d / 1000 - a }')
     if ((kbps < MIN_DISCORD_KBPS)); then
-      if [[ ! -e "$STATE/failed/$(basename "$discord")" ]]; then
+      # skipped, not failed: nothing to retry, and status only warns about failed/
+      if [[ ! -e "$STATE/skipped/$(basename "$discord")" ]]; then
         log "skipped" "$(basename "$discord") — ${dur%.*}s is too long to fit in $(mb $DISCORD_LIMIT) MB"
-        $dry || touch "$STATE/failed/$(basename "$discord")"
+        $dry || touch "$STATE/skipped/$(basename "$discord")"
       fi
     else
       produce discord "$original" "$discord" encode_discord "$kbps"
