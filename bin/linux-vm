@@ -15,7 +15,7 @@
 # `rebuild` first copies the configuration to ~/linux-shared/nixos.
 # Commands reach the VM over ssh, using the Mac's key (see nixos/common.nix).
 
-VMX=~/"Virtual Machines.localized/NixOS.vmwarevm/NixOS.vmx"
+VMX="/Volumes/SSD_Data/Virtual Machines/NixOS.vmwarevm/NixOS.vmx"
 VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"
 BIN=${0:A:h}
 SELF=${0:A}

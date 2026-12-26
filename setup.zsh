@@ -61,7 +61,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jbakse.screenshot-sw
 
 # Linux VM (NixOS + Niri in VMware Fusion; config in nixos/, helper is bin/linux-vm).
 # Fusion is a manual install (see manual-installs.md). The VM lives in
-# ~/Virtual Machines.localized/NixOS.vmwarevm and shares ~/linux-shared with the Mac.
+# /Volumes/SSD_Data/Virtual Machines/NixOS.vmwarevm and shares ~/linux-shared with the Mac.
 # UTM was tried first but its accelerated display cannot draw at Retina resolution.
 # To rebuild the VM from nothing: create a Fusion VM (arm64 Linux, NVMe disk, 3D on,
 # shared folder named linux-shared), boot the NixOS minimal aarch64 ISO, copy nixos/
