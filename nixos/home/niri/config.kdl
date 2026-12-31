@@ -108,8 +108,8 @@ layout {
     }
 }
 
-// Noctalia: the bar, launcher, notifications, lock screen and wallpaper.
-spawn-at-startup "noctalia-shell"
+// Noctalia (bar, launcher, notifications, lock screen, wallpaper) is started by a systemd
+// user service in desktop.nix, which restarts it if it crashes.
 
 hotkey-overlay {
     skip-at-startup

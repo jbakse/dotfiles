@@ -36,6 +36,20 @@
     bibata-cursors
   ];
 
+  # Noctalia runs as a user service, not from Niri's spawn-at-startup, so it comes back by
+  # itself if it crashes (it has crashed when Sunshine switched the default audio output)
+  systemd.user.services.noctalia-shell = {
+    description = "Noctalia shell (bar, launcher, notifications)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.noctalia-shell}/bin/noctalia-shell";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+  };
+
   # Electron apps (VS Code, Claude) draw natively on Wayland, so they are sharp at 2x
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   # apps find glycin's image loaders under share/glycin-loaders, which isn't linked by default
